@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambiente simulado · RegaDR</title>
+<meta name="description" content="Experimente o painel RegaDR completo, ligado a uma instalação de rega simulada: programas, modo manual, fertirrega, alarmes e avarias.">
+<meta name="theme-color" content="#e9f0ee">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="simulador.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a7896"/><path d="M16 5.5c4 5.2 7.4 9.2 7.4 13.4a7.4 7.4 0 0 1-14.8 0c0-4.2 3.4-8.2 7.4-13.4z" fill="#fff"/></svg>RegaDR</a>
+  <span class="etiqueta">Ambiente simulado</span>
+  <div class="velocidade" role="group" aria-label="Velocidade do tempo">
+    <span>Tempo</span>
+    <button type="button" data-vel="1" aria-pressed="true">1×</button><button type="button" data-vel="10" aria-pressed="false">10×</button><button type="button" data-vel="30" aria-pressed="false">30×</button>
+  </div>
+  <button type="button" class="abrir" id="abrir" aria-expanded="false" aria-controls="bancada">Experiências</button>
+  <a class="sair" href="../">Sair</a>
+</header>
+<main class="corpo">
+  <section class="ecra" aria-label="Painel RegaDR">
+    <iframe id="painel" title="Painel RegaDR a funcionar com a instalação simulada"></iframe>
+    <div class="sem-luz" id="sem-luz" hidden><p><b>Sem energia</b><span id="sem-luz-txt"></span></p></div>
+  </section>
+  <aside class="bancada" id="bancada" aria-label="Experiências">
+    <button type="button" class="fechar" id="fechar">Fechar</button>
+    <section class="senhas"><h2>Senhas</h2><dl><div><dt>Operador</dt><dd>1234</dd></div><div><dt>Administrador</dt><dd>0000</dd></div></dl><p>O painel só pede senha para fazer alterações. As Configurações abrem com a de administrador.</p></section>
+    <section><h2>Na instalação, agora</h2><dl class="leituras"><div><dt>Caudal</dt><dd id="l-q">–</dd></div><div><dt>Pressão</dt><dd id="l-p">–</dd></div><div><dt>Depósito</dt><dd id="l-n">–</dd></div></dl></section>
+    <section><h2>Experimente</h2><ul class="tarefas" id="tarefas"></ul></section>
+    <section><h2>Provoque uma avaria</h2><p>Avaria-se a instalação, não o painel. Veja como ele reage.</p><div class="avarias" id="avarias"></div>
+      <label class="seletor">Seletor da bomba de rega, no quadro<select id="seletor"><option value="automatico">Automático</option><option value="ligado">Ligado</option><option value="desligado">Desligado</option></select></label>
+      <button type="button" class="bt largo" id="corte">Cortar a energia 2 minutos</button></section>
+    <section><button type="button" class="bt largo" id="recomecar">Recomeçar do início</button><p>Exploração, valores e histórico inventados. Nada do que fizer aqui sai do seu navegador nem fica guardado.</p></section>
+  </aside>
+</main>
+<noscript><p style="padding:24px">O simulador precisa de JavaScript ativo no navegador.</p></noscript>
+<script src="instalacao.js"></script>
+<script src="simulador.js"></script>
+</body>
+</html>

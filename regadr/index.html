@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegaDR · controlo de rega e fertirrega</title>
+<meta name="description" content="O RegaDR comanda a rega, as bombas, os filtros e a fertirrega de uma exploração agrícola a partir de um ecrã tátil. Experimente o sistema completo num ambiente simulado.">
+<meta name="theme-color" content="#e9f0ee">
+<meta property="og:title" content="RegaDR · controlo de rega e fertirrega">
+<meta property="og:description" content="Experimente o painel completo, ligado a uma instalação simulada.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dcr2004.github.io/regadr/">
+<meta property="og:image" content="https://dcr2004.github.io/regadr/imagens/painel.webp">
+<link rel="canonical" href="https://dcr2004.github.io/regadr/">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topo"><div class="larg">
+  <a class="marca" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a7896"/><path d="M16 5.5c4 5.2 7.4 9.2 7.4 13.4a7.4 7.4 0 0 1-14.8 0c0-4.2 3.4-8.2 7.4-13.4z" fill="#fff"/></svg>RegaDR</a>
+  <nav aria-label="Secções"><a href="#agua">O caminho da água</a><a href="#painel">O painel</a><a href="#quadro">A instalação</a></nav>
+  <a class="bt cheio" href="simulador/">Abrir o simulador</a>
+</div></header>
+
+<main id="conteudo">
+<section class="abertura larg">
+  <div class="dizer">
+    <h1>A rega, as bombas e os adubos num só ecrã</h1>
+    <p>O RegaDR rega à hora marcada, doseia a fertirrega e vigia a água do furo até ao último setor. Quando algo falha, para o que tem de parar e diz a causa provável.</p>
+    <p class="botoes"><a class="bt cheio" href="simulador/">Entrar no ambiente simulado</a><span>Sem conta nem instalação</span></p>
+  </div>
+  <figure class="monitor"><img src="imagens/painel.webp" width="1600" height="1000" alt="Painel geral do RegaDR: esquema hidráulico com a água a passar do depósito para um setor e o pH dentro dos limites" fetchpriority="high"></figure>
+</section>
+
+<section class="agua" id="agua"><div class="larg">
+  <h2>O caminho da água</h2>
+  <p class="intro">O RegaDR acompanha cada ponto da instalação. Estas são as falhas que reconhece e o que faz em cada uma. Pode provocá-las todas no simulador.</p>
+  <ol class="cano" id="cano">
+    <li><h3>Furo ou poço</h3><p>A bomba enche o depósito quando o nível desce e para quando ele está cheio.</p><p class="falha"><b>Fica sem água</b> A bomba não liga enquanto o relé de nível não voltar a armar, e aparece um aviso.</p></li>
+    <li><h3>Depósito</h3><p>Pode haver vários, em cadeia, com bombas a passar a água de um para o outro.</p><p class="falha"><b>Fica vazio</b> A bomba que tira água dele desliga-se antes de trabalhar em seco.</p></li>
+    <li><h3>Bomba de rega</h3><p>Liga depois de os setores abrirem. O painel confirma pela corrente e pelo contactor que ela está mesmo a trabalhar.</p><p class="falha"><b>Não trabalha</b> O programa é suspenso e a bomba desligada. Os programas seguintes continuam marcados.</p></li>
+    <li><h3>Filtro</h3><p>A pressão é medida à entrada e à saída. A diferença mostra quando o filtro está a entupir.</p><p class="falha"><b>Entope</b> A rega faz uma pausa, o filtro é limpo e a rega continua no ponto em que estava.</p></li>
+    <li class="fert"><h3>Fertirrega e pH</h3><p>Rega só com água, injeta o adubo e lava a tubagem no fim. Mede o pH e a condutividade e doseia ácido para manter o pH de cada programa.</p><p class="falha"><b>O pH sai dos limites</b> A fertirrega para e a rega continua só com água.</p>
+      <p class="fonte">A maioria das culturas prefere um pH entre 5,5 e 6,5, e a água com pH alto pode entupir os gotejadores: <a href="https://ask.ifas.ufl.edu/publication/HS1490">Universidade da Florida, HS1490</a>.</p></li>
+    <li><h3>Setores</h3><p>O painel aprende a pressão, o consumo e o caudal normais de cada setor e compara-os em todas as regas.</p><p class="falha"><b>Desvio de 10&nbsp;%</b> O setor é bloqueado e o alarme indica a causa provável: rotura, gotejadores a obstruir ou bomba a perder força.</p></li>
+  </ol>
+</div></section>
+
+<section class="painel" id="painel"><div class="larg">
+  <h2>O painel, menu a menu</h2>
+  <div class="menus" role="tablist" aria-label="Menus do painel">
+    <button role="tab" id="m1" aria-controls="vista" aria-selected="true" data-img="programacao" data-alt="Menu Programação, com a agenda do dia e a lista de programas">Programação</button>
+    <button role="tab" id="m2" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="fertirrega" data-alt="Menu Fertirrega, com os depósitos de adubo, o agitador e a bomba">Fertirrega</button>
+    <button role="tab" id="m3" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="alarmes" data-alt="Menu Alarmes, com um setor bloqueado por suspeita de rotura">Alarmes</button>
+    <button role="tab" id="m4" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="historico" data-alt="Menu Histórico, com o tempo de rega por dia nos últimos 30 dias">Histórico</button>
+  </div>
+  <div id="vista" role="tabpanel" aria-labelledby="m1"><p id="vista-txt">Setores em sequência ou em simultâneo, nos dias e à hora que escolher. Também rega por pulsos, com pausas entre regas. Se chover, suspenda um programa por umas horas.</p>
+  <figure class="monitor"><img id="vista-img" src="imagens/programacao.webp" width="1600" height="1000" loading="lazy" alt="Menu Programação, com a agenda do dia e a lista de programas"></figure></div>
+</div></section>
+
+<section class="quadro" id="quadro"><div class="larg">
+  <h2>Feito para o quadro elétrico</h2>
+  <div class="duas">
+    <div class="texto">
+      <h3>Trabalha sem internet</h3><p>Tudo corre num Raspberry Pi dentro do quadro. Os programas, os alarmes e o histórico ficam guardados lá.</p>
+      <h3>Aguenta uma falha de energia</h3><p>Quando a luz volta, o painel abre sozinho com a configuração toda. Uma rega interrompida só continua se ainda for hora dela.</p>
+      <h3>Protegido por duas senhas</h3><p>Ver é livre. O operador altera a rega com a senha dele. A configuração da instalação só abre com a de administrador.</p>
+      <h3>Ligado ao AgroDR</h3><p>No <a href="https://dcr2004.github.io/agrodr/apresentacao.html">AgroDR</a>, a gestão da exploração, pode criar e alterar programas de rega. As regas e as fertirregas feitas entram no caderno de campo.</p>
+    </div>
+    <dl class="ficha">
+      <div><dt>Ecrã</dt><dd>Tátil de 10,1 polegadas, na porta do quadro</dd></div>
+      <div><dt>Computador</dt><dd>Raspberry Pi 5</dd></div>
+      <div><dt>Comunicação</dt><dd>RS485, protocolo Modbus RTU</dd></div>
+      <div><dt>Setores</dt><dd>Até 50</dd></div>
+      <div><dt>Bombas, filtros, depósitos e sensores</dt><dd>Até 50 de cada tipo</dd></div>
+      <div><dt>Programas</dt><dd>Até 100</dd></div>
+      <div><dt>Histórico</dt><dd>366 dias, por setor</dd></div>
+      <div><dt>Sensores</dt><dd>Pressão, caudal, consumo, pH, condutividade e nível</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="entrar"><div class="larg">
+  <h2>Mexa no sistema antes de o instalar</h2>
+  <p>É o mesmo painel que vai para o quadro, ligado a uma exploração inventada com sete setores. Crie programas, abra válvulas, avarie bombas e corte a energia. Pode acelerar o tempo até 30 vezes.</p>
+  <a class="bt cheio" href="simulador/">Entrar no ambiente simulado</a>
+</div></section>
+</main>
+<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><span>As imagens mostram dados simulados.</span></div></footer>
+<script src="site.js"></script>
+</body>
+</html>
