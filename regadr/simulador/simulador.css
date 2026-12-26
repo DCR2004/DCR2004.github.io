@@ -65,7 +65,7 @@ iframe{display:block;width:100%;height:100%;border:0}
 .funcoes details{border-bottom:1px solid var(--linha)}
 .funcoes summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-weight:600;cursor:pointer;list-style:none}
 .funcoes summary::-webkit-details-marker{display:none}
-.funcoes summary span{font:500 13px/1 var(--mono);color:var(--tinta-2)}
+.funcoes summary span{flex:none;font-weight:400;font-size:13px;color:var(--tinta-2)}
 .funcoes ul{list-style:none;padding-bottom:10px}
 .funcoes li>button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 10px;border:0;border-radius:7px;background:none;text-align:left;line-height:1.3;cursor:pointer}
 .funcoes li>button:hover,.funcoes li.aberta>button{background:var(--papel)}

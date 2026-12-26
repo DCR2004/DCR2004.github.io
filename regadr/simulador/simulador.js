@@ -171,7 +171,7 @@
   function botao(texto, fn) { var b = el('button', '', texto); b.type = 'button'; b.onclick = fn; return b; }
   function contar() {
     $('contagem').textContent = Object.keys(vistas).length + ' de ' + TOTAL + ' vistas';
-    GRUPOS.forEach(function (g) { $('n-' + g.id).textContent = g.f.filter(function (x) { return vistas[x.id]; }).length + '/' + g.f.length; });
+    GRUPOS.forEach(function (g) { $('n-' + g.id).textContent = g.f.filter(function (x) { return vistas[x.id]; }).length + ' de ' + g.f.length + ' vistas'; });
   }
   function mostrarFuncoes() {
     var x = aberta && document.getElementById('f-' + aberta), a = x && x.querySelector('[data-avaria]');
