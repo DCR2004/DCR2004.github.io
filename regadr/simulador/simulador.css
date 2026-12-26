@@ -55,3 +55,26 @@ iframe{display:block;width:100%;height:100%;border:0}
   .marca{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){.bancada{transition:none}}
+
+.abas{display:grid;grid-template-columns:1fr 1fr;position:sticky;top:-4px;z-index:1;background:var(--folha);margin:0 -18px;padding:8px 18px 0;border-bottom:1px solid var(--linha)}
+.abas button{min-height:46px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--tinta-2);cursor:pointer}
+.abas button[aria-selected=true]{color:var(--tinta);border-color:var(--agua)}
+#ver-funcoes{margin:12px 0 0}
+#contagem{color:var(--tinta);font-weight:600;white-space:nowrap}
+.funcoes{margin-top:12px;border-top:1px solid var(--linha)}
+.funcoes details{border-bottom:1px solid var(--linha)}
+.funcoes summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-weight:600;cursor:pointer;list-style:none}
+.funcoes summary::-webkit-details-marker{display:none}
+.funcoes summary span{font:500 13px/1 var(--mono);color:var(--tinta-2)}
+.funcoes ul{list-style:none;padding-bottom:10px}
+.funcoes li>button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 10px;border:0;border-radius:7px;background:none;text-align:left;line-height:1.3;cursor:pointer}
+.funcoes li>button:hover,.funcoes li.aberta>button{background:var(--papel)}
+.funcoes li.aberta>button{font-weight:600}
+.funcoes li.vista>button>span::after{content:" ✓";color:var(--verde);font-weight:700}
+.funcoes em{flex:none;font-style:normal;font-weight:400;font-size:12.5px;color:var(--agua)}
+.detalhe{padding:8px 10px 14px}
+.detalhe p{color:var(--tinta)}.detalhe .como{margin-top:8px;color:var(--tinta-2)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acoes button{min-height:44px;padding:6px 14px;border:1px solid var(--tinta-2);border-radius:7px;background:none;font-weight:600;font-size:14px;cursor:pointer}
+.acoes button:hover{background:var(--tinta);color:var(--folha)}
+@media (max-width:1180px){.abas{position:static}}

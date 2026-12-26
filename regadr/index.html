@@ -20,7 +20,7 @@
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 <header class="topo"><div class="larg">
   <a class="marca" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a7896"/><path d="M16 5.5c4 5.2 7.4 9.2 7.4 13.4a7.4 7.4 0 0 1-14.8 0c0-4.2 3.4-8.2 7.4-13.4z" fill="#fff"/></svg>RegaDR</a>
-  <nav aria-label="Secções"><a href="#agua">O caminho da água</a><a href="#painel">O painel</a><a href="#quadro">A instalação</a></nav>
+  <nav aria-label="Secções"><a href="#agua">O caminho da água</a><a href="funcoes.html">Funções</a><a href="#painel">O painel</a><a href="#quadro">A instalação</a><a href="#contacto" data-contacto hidden>Pedir orçamento</a></nav>
   <a class="bt cheio" href="simulador/">Abrir o simulador</a>
 </div></header>
 
@@ -41,10 +41,10 @@
     <li><h3>Furo ou poço</h3><p>A bomba enche o depósito quando o nível desce e para quando ele está cheio.</p><p class="falha"><b>Fica sem água</b> A bomba não liga enquanto o relé de nível não voltar a armar, e aparece um aviso.</p></li>
     <li><h3>Depósito</h3><p>Pode haver vários, em cadeia, com bombas a passar a água de um para o outro.</p><p class="falha"><b>Fica vazio</b> A bomba que tira água dele desliga-se antes de trabalhar em seco.</p></li>
     <li><h3>Bomba de rega</h3><p>Liga depois de os setores abrirem. O painel confirma pela corrente e pelo contactor que ela está mesmo a trabalhar.</p><p class="falha"><b>Não trabalha</b> O programa é suspenso e a bomba desligada. Os programas seguintes continuam marcados.</p></li>
-    <li><h3>Filtro</h3><p>A pressão é medida à entrada e à saída. A diferença mostra quando o filtro está a entupir.</p><p class="falha"><b>Entope</b> A rega faz uma pausa, o filtro é limpo e a rega continua no ponto em que estava.</p></li>
+    <li><h3>Filtro</h3><p>A pressão é medida à entrada e à saída. A diferença mostra quando o filtro está a ficar obstruído.</p><p class="falha"><b>Fica obstruído</b> A rega faz uma pausa, o filtro é limpo e a rega continua no ponto em que estava.</p></li>
     <li class="fert"><h3>Fertirrega e pH</h3><p>Rega só com água, injeta o adubo e lava a tubagem no fim. Mede o pH e a condutividade e doseia ácido para manter o pH de cada programa.</p><p class="falha"><b>O pH sai dos limites</b> A fertirrega para e a rega continua só com água.</p>
-      <p class="fonte">A maioria das culturas prefere um pH entre 5,5 e 6,5, e a água com pH alto pode entupir os gotejadores: <a href="https://ask.ifas.ufl.edu/publication/HS1490">Universidade da Florida, HS1490</a>.</p></li>
-    <li><h3>Setores</h3><p>O painel aprende a pressão, o consumo e o caudal normais de cada setor e compara-os em todas as regas.</p><p class="falha"><b>Desvio de 10&nbsp;%</b> O setor é bloqueado e o alarme indica a causa provável: rotura, gotejadores a obstruir ou bomba a perder força.</p></li>
+      <p class="fonte">A maioria das culturas prefere um pH entre 5,5 e 6,5, e com água de pH alto os gotejadores podem ficar obstruídos: <a href="https://ask.ifas.ufl.edu/publication/HS1490">Universidade da Florida, HS1490</a>.</p></li>
+    <li><h3>Setores</h3><p>O painel aprende a pressão, o consumo e o caudal normais de cada setor e compara-os em todas as regas.</p><p class="falha"><b>Desvio de 10&nbsp;%</b> O setor é bloqueado e o alarme indica a causa provável: rotura, gotejadores obstruídos ou bomba a perder força.</p></li>
   </ol>
 </div></section>
 
@@ -58,6 +58,27 @@
   </div>
   <div id="vista" role="tabpanel" aria-labelledby="m1"><p id="vista-txt">Setores em sequência ou em simultâneo, nos dias e à hora que escolher. Também rega por pulsos, com pausas entre regas. Se chover, suspenda um programa por umas horas.</p>
   <figure class="monitor"><img id="vista-img" src="imagens/programacao.webp" width="1600" height="1000" loading="lazy" alt="Menu Programação, com a agenda do dia e a lista de programas"></figure></div>
+</div></section>
+
+<section class="todas" id="funcoes"><div class="larg">
+    <!-- funcoes -->
+    <h2>77 funções, 62 delas automáticas</h2>
+    <p class="intro">Tudo o que o RegaDR faz, grupo a grupo. Quase todas abrem diretamente no simulador.</p>
+    <ul class="grupos">
+      <li><a href="funcoes.html#programas">Programas de rega</a><span>Rega por dias e horas, setores em sequência ou em simultâneo, rega por pulsos e mais 9</span></li>
+      <li><a href="funcoes.html#agua">Água, válvulas e depósitos</a><span>Enchimento automático do depósito, depósitos em cadeia, água para o depósito ou para a rede e mais 3</span></li>
+      <li><a href="funcoes.html#fertirrega">Fertirrega</a><span>Pré-rega e pós-rega, enchimento dos depósitos de adubo, vários adubos na mesma rega e mais 5</span></li>
+      <li><a href="funcoes.html#ph">pH e condutividade</a><span>Leitura do pH e da condutividade, correção do pH com ácido, pH e condutividade por programa e mais 4</span></li>
+      <li><a href="funcoes.html#filtros">Filtros</a><span>Deteção de filtro obstruído, limpeza automática a meio da rega, limpeza marcada ou no fim da rega e mais 3</span></li>
+      <li><a href="funcoes.html#vigilancia">Vigilância da rega</a><span>Aprende os valores normais de cada setor, aviso e bloqueio por desvio, causa provável em cada alarme e mais 3</span></li>
+      <li><a href="funcoes.html#bombas">Proteção das bombas</a><span>Confirma que a bomba está a trabalhar, proteção contra trabalhar em seco, furo sem água e mais 2</span></li>
+      <li><a href="funcoes.html#falhas">Falhas e segurança</a><span>Falha de energia, autómato sem comunicação, acerto com o estado real e mais 5</span></li>
+      <li><a href="funcoes.html#comando">Comando e acesso</a><span>Automático, Manual e Desligado, comando à mão de cada equipamento, rega manual de uma só vez e mais 5</span></li>
+      <li><a href="funcoes.html#registos">Histórico e registos</a><span>Tempo e água por setor, gráficos por dia e por mês, totais da campanha e mais 2</span></li>
+      <li><a href="funcoes.html#configuracao">Configuração da instalação</a><span>Instalação à medida, nomes à sua escolha, setores ligados a cada filtro e mais 3</span></li>
+    </ul>
+    <a class="bt" href="funcoes.html">Ver a lista completa</a>
+    <!-- /funcoes -->
 </div></section>
 
 <section class="quadro" id="quadro"><div class="larg">
@@ -83,12 +104,31 @@
 </div></section>
 
 <section class="entrar"><div class="larg">
-  <h2>Mexa no sistema antes de o instalar</h2>
+  <h2>Experimente o sistema antes de o instalar</h2>
   <p>É o mesmo painel que vai para o quadro, ligado a uma exploração inventada com sete setores. Crie programas, abra válvulas, avarie bombas e corte a energia. Pode acelerar o tempo até 30 vezes.</p>
   <a class="bt cheio" href="simulador/">Entrar no ambiente simulado</a>
 </div></section>
+
+<section class="contacto" id="contacto" data-contacto hidden><div class="larg duas">
+  <div class="texto"><h2>Peça informações ou um orçamento</h2><p>Diga-nos como é a sua instalação: de onde vem a água, quantos setores tem e se faz fertirrega. Quanto mais souber, mais certo é o orçamento.</p></div>
+  <form id="form-contacto">
+    <div class="campo"><label for="c-assunto">O que pretende</label><select id="c-assunto" name="assunto"><option>Orçamento</option><option>Informações</option><option>Outro assunto</option></select></div>
+    <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" name="nome" autocomplete="name" maxlength="120" required aria-describedby="c-nome-erro"><p class="erro" id="c-nome-erro"></p></div>
+    <div class="campo"><label for="c-email">E-mail</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="c-email-erro"><p class="erro" id="c-email-erro"></p></div>
+    <div class="campo meio"><label for="c-telefone">Telefone (opcional)</label><input id="c-telefone" name="telefone" type="tel" autocomplete="tel" maxlength="30"></div>
+    <div class="campo meio"><label for="c-localidade">Concelho (opcional)</label><input id="c-localidade" name="localidade" autocomplete="address-level2" maxlength="120"></div>
+    <div class="campo"><label for="c-setores">Número de setores de rega (opcional)</label><input id="c-setores" name="setores" inputmode="numeric" maxlength="4"></div>
+    <div class="campo"><label for="c-mensagem">Mensagem</label><textarea id="c-mensagem" name="mensagem" rows="5" maxlength="4000" required aria-describedby="c-mensagem-erro"></textarea><p class="erro" id="c-mensagem-erro"></p></div>
+    <div class="armadilha" aria-hidden="true"><label>Não preencha <input name="pagina" tabindex="-1" autocomplete="off"></label></div>
+    <p class="nota">Usamos estes dados só para responder ao seu pedido. <a href="privacidade.html">Como tratamos os seus dados</a>.</p>
+    <button type="submit" class="bt cheio">Enviar pedido</button>
+    <p id="c-aviso" role="status"></p>
+  </form>
+</div></section>
 </main>
-<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><span>As imagens mostram dados simulados.</span></div></footer>
+<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="funcoes.html">Funções</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
+<script src="contacto.config.js"></script>
 <script src="site.js"></script>
+<script src="contacto.js"></script>
 </body>
 </html>

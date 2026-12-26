@@ -30,6 +30,8 @@ const SENHA_DEMO = '0000';
   // nomes de exemplo do painel (são substituídos pela exploração de demonstração ao abrir)
   [[/Rochas \(?/g, 'Pera '], [/Mina/g, 'Ribeira'], [/'mina'/g, "'ribeira'"], [/Oliveira/g, 'Olival'], [/'oliveira'/g, "'olival'"]].forEach(([a, b]) => { h = h.replace(a, b); });
   h = h.replace(/Pera Encosta (Norte|Sul)\)/g, 'Pera Encosta $1');
+  // vocabulário do site: "obstruído" em vez de "entupir"
+  h = h.replace(/pode entupir o sistema/g, 'o sistema pode ficar obstruído').replace(/ e entupir o sistema/g, ' e o sistema ficar obstruído').replace(/entupimento/g, 'obstrução');
   // nomes internos da comunicação com o servidor
   const nomes = { scadaCommand: 'q1', scadaUpdate: 'q2', scadaConnectionStatus: 'q3', scadaTagsEmFalta: 'q4', scadaSyncConfigFromServer: 'q5', scadaSyncConfig: 'q6', scadaSyncProgramToServer: 'q7', scadaSyncPrograms: 'q8', listaPontosNecessarios: 'q9' };
   Object.entries(nomes).forEach(([a, b]) => { h = h.replace(new RegExp('\\b' + a + '\\b', 'g'), b); });
@@ -67,6 +69,7 @@ const SENHA_DEMO = '0000';
   h = partes.join('');
   // antes de tudo: o relógio simulado e a base de dados simulada (dados pela página do simulador)
   h = h.replace(/<head>/, `<head><meta name="robots" content="noindex"><script>(function(){var s;try{s=window.parent!==window&&window.parent.RegaSim}catch(e){}if(!s){location.replace('./');throw 0}s.preparar(window)})()</script>`);
+  if (/ent[uo]p/i.test(h)) throw new Error('ainda há "entupir" no painel');
   if (h.includes(`'${senha}'`) || h.includes(`"${senha}"`)) throw new Error('a senha de administrador ficou no ficheiro');
   fs.writeFileSync(destino, h);
   console.log(`painel ${versao}: ${(h.length / 1024).toFixed(0)} KB`);

@@ -1,0 +1,34 @@
+-- RegaDR · pedidos de contacto do site.
+-- Serve no Supabase (SQL Editor) e em qualquer PostgreSQL 13 ou mais recente (psql -f base_dados.sql).
+-- Pode correr-se mais do que uma vez. Fica num esquema próprio e não toca nas tabelas do AgroDR.
+create schema if not exists regadr;
+
+create table if not exists regadr.contactos (
+  id          bigint generated always as identity primary key,
+  criado_em   timestamptz not null default now(),
+  estado      text not null default 'novo' check (estado in ('novo', 'respondido', 'fechado', 'suspeito')),
+  assunto     text not null check (length(assunto) <= 60),
+  nome        text not null check (length(nome) between 1 and 120),
+  email       text not null check (length(email) between 5 and 200),
+  telefone    text not null default '' check (length(telefone) <= 30),
+  localidade  text not null default '' check (length(localidade) <= 120),
+  setores     text not null default '' check (length(setores) <= 4),
+  mensagem    text not null check (length(mensagem) between 1 and 4000),
+  origem      text,            -- resumo do endereço de rede, só para travar abusos; apagado ao fim de 1 dia
+  avisado_em  timestamptz,     -- quando o aviso por e-mail saiu
+  aviso_erro  text
+);
+create index if not exists contactos_criado on regadr.contactos (criado_em desc);
+
+-- Fechado a quem usa o site: só a função (com a ligação direta à base de dados) lê e escreve.
+alter table regadr.contactos enable row level security;
+revoke all on schema regadr from public;
+revoke all on regadr.contactos from public;
+do $$ declare p text; begin
+  foreach p in array array['anon', 'authenticated'] loop
+    if exists (select 1 from pg_roles where rolname = p) then
+      execute format('revoke all on schema regadr from %I', p);
+      execute format('revoke all on regadr.contactos from %I', p);
+    end if;
+  end loop;
+end $$;

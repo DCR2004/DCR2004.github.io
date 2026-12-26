@@ -48,7 +48,7 @@
     if (avanco !== undefined) relogio.acertar(antes + avanco);
     relogio.velocidade(vel);
     if (document.hidden) relogio.parar(true);
-    if (!bd) { inst = new N.Instalacao(); inst.aoMudarAvarias = mostrarAvarias; bd = JSON.stringify(N.configuracao(relogio.agora())); programasIniciais = JSON.parse(bd).dados.programs.length; }
+    if (!bd) { inst = new N.Instalacao(); inst.aoMudarAvarias = function () { mostrarAvarias(); mostrarFuncoes(); }; bd = JSON.stringify(N.configuracao(relogio.agora())); programasIniciais = JSON.parse(bd).dados.programs.length; }
     inst.cmd = {}; ligacoes = {}; estado = null; w = null;
     var minha = geracao;
     quadro.onload = function () { if (minha === geracao) ligar(minha); };
@@ -115,9 +115,12 @@
     ['bombaParada', 'A bomba de rega não trabalha', 'Com um programa a regar: o painel desliga a bomba e suspende o programa.'],
     ['furoSeco', 'O furo fica sem água', 'A bomba do furo fica impedida de ligar. Veja em Alarmes.'],
     ['depVazio', 'O depósito fica vazio', 'A bomba de rega desliga-se e fica impedida de ligar. Veja em Alarmes.'],
-    ['filtro', 'O filtro entope', 'Com um programa a regar: a rega faz uma pausa, o filtro é limpo e a rega continua.'],
+    ['filtro', 'O filtro fica obstruído', 'Com um programa a regar: a rega faz uma pausa, o filtro é limpo e a rega continua.'],
     ['fuga', 'Rotura na tubagem', 'A regar, o setor é bloqueado. Com tudo parado, aparece “Possível fuga”.'],
-    ['valvulaParcial', 'Gotejadores a obstruir', 'A regar: o caudal desce, a pressão sobe e o setor é bloqueado.'],
+    ['valvulaParcial', 'Gotejadores obstruídos', 'A regar: o caudal desce, a pressão sobe e o setor é bloqueado.'],
+    ['contactorColado', 'O contactor da bomba fica colado', 'Com a rega parada, a bomba trabalha sem ordem e aparece um alarme crítico.'],
+    ['agitadorParado', 'O agitador não trabalha', 'Durante a fertirrega: o adubo deixa de entrar e a rega continua só com água.'],
+    ['fertParada', 'A bomba de fertirrega não trabalha', 'Durante a fertirrega: só ela para. A rega continua com água.'],
     ['aut3', 'O autómato da vinha perde a comunicação', 'Veja a lista de autómatos no Painel geral. Os setores da vinha e a horta ficam bloqueados.'],
     ['pressostato', 'Pressão alta demais', 'Com um setor a regar: a rega desse setor é suspensa.'],
     ['acidoVazio', 'Acaba o ácido do pH', 'A injeção para. Se o pH subir durante 5 minutos, para também a fertirrega.'],
@@ -129,13 +132,14 @@
       var b = document.createElement('button'), on = !!(inst && inst.avarias[a[0]]);
       b.type = 'button'; b.setAttribute('aria-pressed', on);
       b.innerHTML = '<span></span><em></em>'; b.firstChild.textContent = a[1]; b.lastChild.textContent = on ? 'Reparar' : '';
-      b.onclick = function () {
-        if (inst.avarias[a[0]]) delete inst.avarias[a[0]]; else { inst.avarias[a[0]] = true; alarmesAntes = estado ? estado.alarmes : 0; inst.provocada = true; }
-        mostrarAvarias(); $('avarias').querySelectorAll('button')[AVARIAS.indexOf(a)].focus();
-      };
+      b.onclick = function () { avariar(a[0], !inst.avarias[a[0]]); $('avarias').querySelectorAll('button')[AVARIAS.indexOf(a)].focus(); };
       $('avarias').appendChild(b);
       if (on) { var d = document.createElement('p'); d.textContent = a[2]; $('avarias').appendChild(d); }
     });
+  }
+  function avariar(k, liga) {
+    if (liga) { inst.avarias[k] = true; alarmesAntes = estado ? estado.alarmes : 0; inst.provocada = true; } else delete inst.avarias[k];
+    mostrarAvarias(); mostrarFuncoes();
   }
   $('seletor').onchange = function () { inst.seletor = this.value; };
 
@@ -148,6 +152,7 @@
     ['avaria', 'alarmes', 'Provoque uma avaria', 'Escolha uma na lista abaixo e siga o que aparece em Alarmes.', function (e) { return !!inst.provocada && e.alarmes > alarmesAntes; }],
     ['historico', 'historico', 'Veja quanta água gastou cada setor', 'Dois meses de rega, por dia e por setor.', function (e) { return e.vista === 'historico'; }],
     ['config', 'configuracoes', 'Mude a instalação', 'Junte um setor, uma bomba ou um sensor. Pede a senha de administrador.', function (e) { return e.vista === 'configuracoes'; }]];
+  function irPara(vista) { var n = w && w.document.querySelector('.nav-item[data-view="' + vista + '"]'); if (n) n.click(); fecharBancada(); }
   function mostrarTarefas() {
     var ul = $('tarefas'); ul.innerHTML = '';
     TAREFAS.forEach(function (t) {
@@ -155,10 +160,59 @@
       li.className = f ? 'feita' : '';
       li.innerHTML = '<button type="button"><i aria-hidden="true">' + (f ? '✓' : '') + '</i><span><b></b><span></span></span></button>';
       li.querySelector('b').textContent = t[2] + (f ? ' (feito)' : ''); li.querySelector('span span').textContent = t[3];
-      li.firstChild.onclick = function () { var n = w && w.document.querySelector('.nav-item[data-view="' + t[1] + '"]'); if (n) n.click(); fecharBancada(); };
+      li.firstChild.onclick = function () { irPara(t[1]); };
       ul.appendChild(li);
     });
   }
+  /* ---------- todas as funções e automações ---------- */
+  var GRUPOS = window.REGADR_FUNCOES, vistas = {}, aberta = '', MENUS = { painel: 'Painel geral', programacao: 'Programação', fertirrega: 'Fertirrega', manual: 'Modo manual', alarmes: 'Alarmes', historico: 'Histórico', configuracoes: 'Configurações' };
+  var TOTAL = GRUPOS.reduce(function (n, g) { return n + g.f.length; }, 0);
+  function el(tag, classe, texto) { var e = document.createElement(tag); if (classe) e.className = classe; if (texto) e.textContent = texto; return e; }
+  function botao(texto, fn) { var b = el('button', '', texto); b.type = 'button'; b.onclick = fn; return b; }
+  function contar() {
+    $('contagem').textContent = Object.keys(vistas).length + ' de ' + TOTAL + ' vistas';
+    GRUPOS.forEach(function (g) { $('n-' + g.id).textContent = g.f.filter(function (x) { return vistas[x.id]; }).length + '/' + g.f.length; });
+  }
+  function mostrarFuncoes() {
+    var x = aberta && document.getElementById('f-' + aberta), a = x && x.querySelector('[data-avaria]');
+    if (a && a.dataset.avaria !== 'corte') a.textContent = inst.avarias[a.dataset.avaria] ? 'Reparar' : 'Provocar a avaria';
+  }
+  function abrirFuncao(id, levar) {
+    var antes = aberta; aberta = antes === id && !levar ? '' : id;
+    [antes, aberta].forEach(function (k) {
+      var li = k && document.getElementById('f-' + k); if (!li) return;
+      var on = k === aberta; li.classList.toggle('aberta', on); li.firstChild.setAttribute('aria-expanded', on); li.lastChild.hidden = !on;
+    });
+    if (aberta) { vistas[id] = true; $('f-' + id).classList.add('vista'); contar(); mostrarFuncoes(); }
+    if (levar && $('f-' + id)) { $('f-' + id).closest('details').open = true; $('f-' + id).scrollIntoView({ block: 'center' }); }
+  }
+  function criarFuncoes() {
+    GRUPOS.forEach(function (g) {
+      var d = el('details'), s = el('summary', '', g.nome), n = el('span'); n.id = 'n-' + g.id; s.appendChild(n); d.appendChild(s);
+      var ul = el('ul');
+      g.f.forEach(function (x) {
+        var li = el('li'), b = botao('', function () { abrirFuncao(x.id); }), c = el('div', 'detalhe'); li.id = 'f-' + x.id;
+        b.setAttribute('aria-expanded', 'false'); b.appendChild(el('span', '', x.nome)); if (x.auto) b.appendChild(el('em', '', 'automático'));
+        c.hidden = true; c.appendChild(el('p', '', x.d));
+        var p = el('p', 'como'); p.appendChild(el('b', '', x.c ? 'Como ver aqui: ' : 'Só na instalação real. ')); p.appendChild(document.createTextNode(x.c || 'O simulador não a consegue mostrar.')); c.appendChild(p);
+        var acoes = el('div', 'acoes');
+        if (x.c) acoes.appendChild(botao('Abrir ' + MENUS[x.v], function () { irPara(x.v); }));
+        if (x.a) {
+          var av = botao(x.a === 'corte' ? 'Cortar a energia' : 'Provocar a avaria', function () { if (x.a === 'corte') $('corte').click(); else avariar(x.a, !inst.avarias[x.a]); });
+          av.dataset.avaria = x.a; acoes.appendChild(av);
+        }
+        c.appendChild(acoes); li.appendChild(b); li.appendChild(c); ul.appendChild(li);
+      });
+      d.appendChild(ul); $('funcoes').appendChild(d);
+    });
+    contar();
+  }
+  /* separadores do painel lateral */
+  var abas = [$('aba-exp'), $('aba-fun')];
+  function aba(b) { abas.forEach(function (x) { var on = x === b; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $(x.getAttribute('aria-controls')).hidden = !on; }); $('bancada').scrollTop = 0; }
+  abas.forEach(function (b, i) { b.onclick = function () { aba(b); }; b.onkeydown = function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { aba(abas[1 - i]); abas[1 - i].focus(); } }; });
+  $('ver-funcoes').onclick = function () { aba(abas[1]); abas[1].focus(); };
+
   setInterval(function () {
     if (!w || !estado || !inst) return;
     var mudou = false;
@@ -177,5 +231,9 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharBancada(); });
 
   window.RegaSim.ver = function () { return { inst: inst, estado: estado, relogio: relogio }; };
-  arrancar(); mostrarAvarias(); mostrarTarefas();
+  arrancar(); mostrarAvarias(); mostrarTarefas(); criarFuncoes();
+  $('pedir').closest('section').hidden = $('pedir').hidden = !(window.REGADR_CONTACTO && REGADR_CONTACTO.endereco);
+  /* ligação direta a uma função: simulador/#fugas */
+  function daLigacao() { var id = decodeURIComponent(location.hash.slice(1)); if (id && document.getElementById('f-' + id)) { $('bancada').classList.add('aberta'); $('abrir').setAttribute('aria-expanded', 'true'); aba(abas[1]); abrirFuncao(id, true); } }
+  addEventListener('hashchange', daLigacao); daLigacao();
 })();

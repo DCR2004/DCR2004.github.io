@@ -128,7 +128,7 @@
           { id: 5, nome: 'Consumo da bomba de rega', local: 'bomba-aux-1', unidade: 'Consumo', metric: 'generic' }, { id: 6, nome: 'pH na rede', local: 'injecao-depois', unidade: 'pH', metric: 'generic' },
           { id: 7, nome: 'CE na rede', local: 'injecao-depois', unidade: 'CE', metric: 'generic' }].map(function (s, i) { return Object.assign(s, { aut: 'AUT-01', porta: 'AI' + (i + 1), sistemaId: 1 }); }),
         pressostatos: [{ id: 1, nome: 'Pressostato de alta pressão', aut: 'AUT-01', bombaRoles: ['bomba-aux-1'], sistemaId: 1, tagN: 1 }],
-        agitadores: [{ sistemaId: 1, nome: 'Agitador', aut: 'AUT-01', modo: 'automatico', agitStart: 2, agitStartRef: 'antes', agitStopMin: 2, agitStopRef: 'depois' }],
+        agitadores: [{ sistemaId: 1, nome: 'Agitador', aut: 'AUT-01', contactoAtivo: true, modo: 'automatico', agitStart: 2, agitStartRef: 'antes', agitStopMin: 2, agitStopRef: 'depois' }],
         programs: programas, alarms: [], deteccaoConfig: { tempoValvula: 5, tempoSemAgua: 10, tempoEstabilizacao: 60 }, preRegaMin: 3, posRegaMin: 3,
         systemPassword: '1234', sessionMinutes: 120,
         monitorConfig: { ativo: true, estabilizacaoSeg: 60, confirmacaoSeg: 20, avisoPct: 5, bloqueioPct: 10, regasAprendizagem: 3, janelaAprendizagemSeg: 60, monitorizarCombinacoes: true, tendenciaAtiva: true, tendenciaPct: 3 }, monitorCombinacoes: {},
@@ -160,9 +160,10 @@
       r.BOMBA_ORIGEM_1_CONTACTOR = c('BOMBA_ORIGEM_1_COMANDO'); r.BOMBA_ORIGEM_1_AUTOMATICO = true;
       /* bomba de rega: o seletor do quadro manda mais do que o sistema */
       var rega = i.seletor === 'ligado' || (i.seletor === 'automatico' && c('BOMBA_AUX_1_COMANDO'));
+      if (av.contactorColado) rega = true;
       if (av.bombaParada) rega = false;
       r.BOMBA_AUX_1_AUTOMATICO = i.seletor === 'automatico';
-      r.BOMBA_AUX_1_CONTACTOR = i.seletor === 'ligado' || (i.seletor === 'automatico' && c('BOMBA_AUX_1_COMANDO'));
+      r.BOMBA_AUX_1_CONTACTOR = i.seletor === 'ligado' || !!av.contactorColado || (i.seletor === 'automatico' && c('BOMBA_AUX_1_COMANDO'));
       r.BOMBA_AUX_1_RELE_NIVEL = i.nivel > 0.06;
       /* setores abertos com a válvula mestre aberta */
       var abertos = estado.setores.filter(function (s) { return c(s.tag) && s.mestres.every(c); });
@@ -184,7 +185,8 @@
       r.SENSOR_5_VALOR = rega ? arr(corrente(q) * ruido(), 2) : 0;
       /* fertirrega */
       var fert = c('BOMBA_FERT_1_COMANDO'), injeta = 0;
-      r.BOMBA_FERT_1_CONTACTOR = fert;
+      if (av.fertParada) fert = false;
+      r.BOMBA_FERT_1_CONTACTOR = fert; r.AGITADOR_1_CONTACTOR = c('AGITADOR_1_COMANDO') && !av.agitadorParado;
       [1, 2].forEach(function (n) {
         if (c('DEPOSITO_' + n + '_ENCHIMENTO_COMANDO')) i.adubo[n] = Math.min(1, i.adubo[n] + dt / 900);
         if (c('DEPOSITO_' + n + '_DESPEJO_COMANDO') && fert && i.adubo[n] > 0) { i.adubo[n] = Math.max(0, i.adubo[n] - dt / 2400); injeta = 1; }
