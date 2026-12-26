@@ -1,4 +1,5 @@
-// Cria regadr/funcoes.html a partir de regadr/funcoes.js e acerta os números na página inicial.
+// Cria as páginas do site com o cabeçalho e o rodapé da página inicial:
+//   funcoes.html (de regadr/funcoes.js) e as que estão em ferramentas/paginas/. Acerta também os números e o sitemap.xml.
 // Uso: node ferramentas/gerar_funcoes.js   (na raiz do repositório)
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..', 'regadr');
@@ -39,8 +40,43 @@ ${corpo}
 </main>
 ${rodape}
 <script src="contacto.config.js"></script>
+<script src="comum.js"></script>
 <script src="funcoes-pagina.js"></script>
 </body>
 </html>
 `);
+// páginas simples
+const P = path.join(__dirname, 'paginas'), nomes = fs.readdirSync(P).filter(f => f.endsWith('.html'));
+for (const n of nomes) {
+  const t = fs.readFileSync(path.join(P, n), 'utf8'), m = k => (new RegExp(`<!-- ${k}: (.*?) -->`).exec(t) || [])[1] || '';
+  const no = t.includes('<!-- noindex -->'), corpo = t.replace(/<!--[\s\S]*?-->\n?/g, '');
+  const faq = [...corpo.matchAll(/<summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(x => ({ '@type': 'Question', name: x[1], acceptedAnswer: { '@type': 'Answer', text: x[2].replace(/<[^>]+>/g, '') } }));
+  fs.writeFileSync(path.join(R, n), `<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${m('titulo')} · RegaDR</title>
+<meta name="description" content="${m('descricao')}">
+<meta name="theme-color" content="#e9f0ee">
+${no ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="https://dcr2004.github.io/regadr/${n}">`}
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="site.css">
+${faq.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq })}</script>\n` : ''}</head>
+<body>
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+${topo}
+<main id="conteudo" class="larg lista ${m('classe')}">
+${corpo.trim()}
+</main>
+${rodape}
+<script src="contacto.config.js"></script>
+<script src="comum.js"></script>
+${m('script') ? `<script src="${m('script')}"></script>\n` : ''}</body>
+</html>
+`);
+}
+const paginas = ['', 'simulador/', 'funcoes.html', ...nomes.filter(n => !fs.readFileSync(path.join(P, n), 'utf8').includes('<!-- noindex -->')), 'RegaDR_ficha_tecnica.pdf'];
+fs.writeFileSync(path.join(R, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paginas.map(p => `  <url><loc>https://dcr2004.github.io/regadr/${p}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(todas.length, 'funções,', autos, 'automáticas');

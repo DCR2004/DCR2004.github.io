@@ -11,5 +11,4 @@
     document.getElementById('quantas').textContent = q || so.checked ? n + (n === 1 ? ' função' : ' funções') : '';
   }
   p.oninput = so.onchange = filtrar; filtrar();
-  if (window.REGADR_CONTACTO && REGADR_CONTACTO.endereco) document.querySelectorAll('[data-contacto]').forEach(function (x) { x.hidden = false; });
 })();

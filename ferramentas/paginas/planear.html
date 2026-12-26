@@ -1,0 +1,45 @@
+<!-- titulo: Planeie a sua instalação -->
+<!-- descricao: Diga como é a sua rega e veja o que o RegaDR vai comandar, vigiar e medir. No fim, leve um resumo para pedir o orçamento. -->
+<!-- script: planear.js -->
+<h1>Planeie a sua instalação</h1>
+<p class="intro">Diga o que tem ou o que quer ter. A estimativa muda à medida que responde e serve de base ao orçamento.</p>
+<noscript><p>Esta página precisa de JavaScript ativo no navegador.</p></noscript>
+<div class="plano">
+<form id="plano">
+  <fieldset><legend>Água</legend>
+    <div class="num" data-n="origem" data-v="1" data-max="50"><span>Bombas de furo, poço ou rio</span></div>
+    <div class="num" data-n="depositos" data-v="1" data-max="50"><span>Depósitos de água</span></div>
+    <div class="num" data-n="rega" data-v="1" data-max="50"><span>Bombas de rega</span><small>As que tiram água do depósito para a rega</small></div>
+  </fieldset>
+  <fieldset><legend>Rega</legend>
+    <div class="num" data-n="setores" data-v="6" data-min="1" data-max="50"><span>Setores de rega</span><small>Cada zona que abre com a sua válvula</small></div>
+    <div class="num" data-n="mestres" data-v="0" data-max="50"><span>Válvulas mestre</span><small>As que alimentam vários setores</small></div>
+    <div class="num" data-n="filtros" data-v="1" data-max="50"><span>Filtros</span></div>
+    <label class="sim"><input type="checkbox" name="limpeza" checked> Limpar os filtros automaticamente</label>
+  </fieldset>
+  <fieldset><legend>Fertirrega</legend>
+    <div class="num" data-n="adubos" data-v="0" data-max="50"><span>Depósitos de adubo</span></div>
+    <label class="sim"><input type="checkbox" name="agitador"> Agitador nos depósitos de adubo</label>
+    <label class="sim"><input type="checkbox" name="ph"> Medir o pH e a condutividade da água</label>
+    <label class="sim"><input type="checkbox" name="acido"> Corrigir o pH com ácido</label>
+  </fieldset>
+  <fieldset><legend>Vigilância e proteção</legend>
+    <label class="sim"><input type="checkbox" name="caudal" checked> Medir o caudal<small>Para a água gasta por setor e as fugas</small></label>
+    <label class="sim"><input type="checkbox" name="pressao" checked> Medir a pressão<small>Para os filtros obstruídos e as roturas</small></label>
+    <label class="sim"><input type="checkbox" name="consumo" checked> Medir o consumo elétrico das bombas<small>Para saber se a bomba está mesmo a puxar água</small></label>
+    <label class="sim"><input type="checkbox" name="pressostato"> Proteger contra pressão alta</label>
+    <label class="sim"><input type="checkbox" name="seletor" checked> Seletor Ligado, Automático e Desligado no quadro</label>
+  </fieldset>
+</form>
+<section class="resumo" aria-live="polite" aria-labelledby="r-tit">
+  <h2 id="r-tit">A sua estimativa</h2>
+  <dl><div><dt>Equipamentos a comandar</dt><dd id="r-saidas"></dd></div><div><dt>Avisos a receber</dt><dd id="r-contactos"></dd></div><div><dt>Medições</dt><dd id="r-medidas"></dd></div></dl>
+  <h3>O que ganha</h3><ul id="r-ganha"></ul>
+  <div id="r-falta-caixa"><h3>O que fica sem ter</h3><ul id="r-falta"></ul></div>
+  <div class="botoes"><button type="button" class="bt cheio" id="copiar">Copiar o resumo</button><button type="button" class="bt" id="imprimir">Imprimir</button><a class="bt" id="usar" href="./#contacto" data-contacto hidden>Usar no pedido de orçamento</a></div>
+  <p id="r-aviso" role="status"></p>
+  <p class="nota">É uma estimativa para começar a conversa. O número certo depende da visita ao local e do equipamento que já lá está.</p>
+</section>
+</div>
+<section class="preparar"><h2>O que ajuda a fazer um orçamento certo</h2>
+<ul><li>Fotografias do quadro elétrico, aberto e fechado, e da casa de rega.</li><li>A potência e a tensão de cada bomba, que vêm na chapa do motor.</li><li>A marca e a tensão das eletroválvulas.</li><li>A distância da casa de rega às válvulas mais longe.</li><li>O programador que usa agora e o que gostava que ele fizesse.</li></ul></section>

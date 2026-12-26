@@ -10,18 +10,23 @@
 <meta property="og:description" content="Experimente o painel completo, ligado a uma instalação simulada.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dcr2004.github.io/regadr/">
-<meta property="og:image" content="https://dcr2004.github.io/regadr/imagens/painel.webp">
+<meta property="og:image" content="https://dcr2004.github.io/regadr/imagens/partilha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_PT">
 <link rel="canonical" href="https://dcr2004.github.io/regadr/">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RegaDR","applicationCategory":"BusinessApplication","operatingSystem":"Raspberry Pi OS","inLanguage":"pt-PT","description":"Sistema de controlo de rega e fertirrega para explorações agrícolas.","url":"https://dcr2004.github.io/regadr/","author":{"@type":"Person","name":"Diogo Rodrigues"}}</script>
 </head>
 <body>
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 <header class="topo"><div class="larg">
   <a class="marca" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a7896"/><path d="M16 5.5c4 5.2 7.4 9.2 7.4 13.4a7.4 7.4 0 0 1-14.8 0c0-4.2 3.4-8.2 7.4-13.4z" fill="#fff"/></svg>RegaDR</a>
-  <nav aria-label="Secções"><a href="#agua">O caminho da água</a><a href="funcoes.html">Funções</a><a href="#painel">O painel</a><a href="#quadro">A instalação</a><a href="#contacto" data-contacto hidden>Pedir orçamento</a></nav>
-  <a class="bt cheio" href="simulador/">Abrir o simulador</a>
+  <nav id="nav" aria-label="Páginas"><a href="#agua">O caminho da água</a><a href="#painel">O painel</a><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="#contacto" data-contacto hidden>Pedir orçamento</a></nav>
+  <a class="bt cheio" href="simulador/"><span class="longo">Abrir o simulador</span><span class="curto">Simulador</span></a>
+  <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
 
 <main id="conteudo">
@@ -31,33 +36,50 @@
     <p>O RegaDR rega à hora marcada, doseia a fertirrega e vigia a água do furo até ao último setor. Quando algo falha, para o que tem de parar e diz a causa provável.</p>
     <p class="botoes"><a class="bt cheio" href="simulador/">Entrar no ambiente simulado</a><span>Sem conta nem instalação</span></p>
   </div>
-  <figure class="monitor"><img src="imagens/painel.webp" width="1600" height="1000" alt="Painel geral do RegaDR: esquema hidráulico com a água a passar do depósito para um setor e o pH dentro dos limites" fetchpriority="high"></figure>
+  <figure class="monitor"><img src="imagens/painel.webp" srcset="imagens/painel-p.webp 800w, imagens/painel.webp 1600w" sizes="(max-width:980px) 95vw, 690px" width="1600" height="1000" alt="Painel geral do RegaDR: esquema hidráulico com a água a passar do depósito para um setor e o pH dentro dos limites" fetchpriority="high"></figure>
 </section>
 
 <section class="agua" id="agua"><div class="larg">
   <h2>O caminho da água</h2>
   <p class="intro">O RegaDR acompanha cada ponto da instalação. Estas são as falhas que reconhece e o que faz em cada uma. Pode provocá-las todas no simulador.</p>
   <ol class="cano" id="cano">
-    <li><h3>Furo ou poço</h3><p>A bomba enche o depósito quando o nível desce e para quando ele está cheio.</p><p class="falha"><b>Fica sem água</b> A bomba não liga enquanto o relé de nível não voltar a armar, e aparece um aviso.</p></li>
+    <li><h3>Furo ou poço</h3><p>A bomba enche o depósito quando o nível desce e para quando ele está cheio.</p><p class="falha"><b>Fica sem água</b> A bomba não liga enquanto não houver água outra vez, e aparece um aviso.</p></li>
     <li><h3>Depósito</h3><p>Pode haver vários, em cadeia, com bombas a passar a água de um para o outro.</p><p class="falha"><b>Fica vazio</b> A bomba que tira água dele desliga-se antes de trabalhar em seco.</p></li>
-    <li><h3>Bomba de rega</h3><p>Liga depois de os setores abrirem. O painel confirma pela corrente e pelo contactor que ela está mesmo a trabalhar.</p><p class="falha"><b>Não trabalha</b> O programa é suspenso e a bomba desligada. Os programas seguintes continuam marcados.</p></li>
+    <li><h3>Bomba de rega</h3><p>Liga depois de os setores abrirem. O painel confirma, pelo consumo elétrico, que ela está mesmo a trabalhar.</p><p class="falha"><b>Não trabalha</b> O programa é suspenso e a bomba desligada. Os programas seguintes continuam marcados.</p></li>
     <li><h3>Filtro</h3><p>A pressão é medida à entrada e à saída. A diferença mostra quando o filtro está a ficar obstruído.</p><p class="falha"><b>Fica obstruído</b> A rega faz uma pausa, o filtro é limpo e a rega continua no ponto em que estava.</p></li>
-    <li class="fert"><h3>Fertirrega e pH</h3><p>Rega só com água, injeta o adubo e lava a tubagem no fim. Mede o pH e a condutividade e doseia ácido para manter o pH de cada programa.</p><p class="falha"><b>O pH sai dos limites</b> A fertirrega para e a rega continua só com água.</p>
+    <li class="fert"><h3>Fertirrega e pH</h3><p>Rega só com água, injeta o adubo e lava a tubagem no fim. Mede o pH e a condutividade, que mostra o adubo na água, e doseia ácido para manter o pH de cada programa.</p><p class="falha"><b>O pH sai dos limites</b> A fertirrega para e a rega continua só com água.</p>
       <p class="fonte">A maioria das culturas prefere um pH entre 5,5 e 6,5, e com água de pH alto os gotejadores podem ficar obstruídos: <a href="https://ask.ifas.ufl.edu/publication/HS1490">Universidade da Florida, HS1490</a>.</p></li>
     <li><h3>Setores</h3><p>O painel aprende os valores normais de pressão, caudal e consumo elétrico da bomba em cada setor e compara-os em todas as regas.</p><p class="falha"><b>Desvio de 10&nbsp;%</b> O setor é bloqueado e o alarme indica a causa provável: rotura, gotejadores obstruídos ou bomba a perder força.</p></li>
+  </ol>
+</div></section>
+
+<section class="dia" id="dia"><div class="larg">
+  <h2>Um dia de rega sem ninguém lá</h2>
+  <p class="intro">Um exemplo com um pomar, uma vinha e uma horta.</p>
+  <ol>
+    <li><time>06:00</time><p><b>Mistura os adubos.</b> O agitador trabalha 10 minutos e para 5, até a mistura estar feita.</p></li>
+    <li><time>07:00</time><p><b>Rega o primeiro setor do pomar.</b> Três minutos só com água, depois com adubo, e o pH acertado pelo caminho.</p></li>
+    <li><time>07:12</time><p><b>O filtro fica obstruído.</b> A rega faz uma pausa, o filtro é limpo e a rega continua no mesmo ponto.</p></li>
+    <li><time>07:21</time><p><b>Passa ao segundo setor.</b> Abre-o antes de fechar o primeiro, para a bomba nunca trabalhar contra válvulas fechadas.</p></li>
+    <li><time>09:40</time><p><b>Enche o depósito.</b> O nível desceu, a bomba do furo liga e para quando ele está cheio.</p></li>
+    <li><time>16:30</time><p><b>Encontra uma rotura na vinha.</b> O caudal sobe e a pressão cai. O setor é fechado e o alarme diz a causa provável.</p></li>
+    <li><time>19:40</time><p><b>Rega a horta à hora marcada.</b> No histórico ficam os minutos e os metros cúbicos de cada setor.</p></li>
   </ol>
 </div></section>
 
 <section class="painel" id="painel"><div class="larg">
   <h2>O painel, menu a menu</h2>
   <div class="menus" role="tablist" aria-label="Menus do painel">
-    <button role="tab" id="m1" aria-controls="vista" aria-selected="true" data-img="programacao" data-alt="Menu Programação, com a agenda do dia e a lista de programas">Programação</button>
-    <button role="tab" id="m2" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="fertirrega" data-alt="Menu Fertirrega, com os depósitos de adubo, o agitador e a bomba">Fertirrega</button>
-    <button role="tab" id="m3" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="alarmes" data-alt="Menu Alarmes, com um setor bloqueado por suspeita de rotura">Alarmes</button>
-    <button role="tab" id="m4" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="historico" data-alt="Menu Histórico, com o tempo de rega por dia nos últimos 30 dias">Histórico</button>
+    <button role="tab" id="m1" aria-controls="vista" aria-selected="true" data-img="painel" data-alt="Painel geral, com o esquema hidráulico e o estado de cada setor">Painel geral</button>
+    <button role="tab" id="m2" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="programacao" data-alt="Menu Programação, com a agenda do dia e a lista de programas">Programação</button>
+    <button role="tab" id="m3" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="fertirrega" data-alt="Menu Fertirrega, com os depósitos de adubo, o agitador e a bomba">Fertirrega</button>
+    <button role="tab" id="m4" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="manual" data-alt="Menu Modo manual, com os botões para abrir cada válvula">Modo manual</button>
+    <button role="tab" id="m5" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="alarmes" data-alt="Menu Alarmes, com um setor bloqueado por suspeita de rotura">Alarmes</button>
+    <button role="tab" id="m6" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="historico" data-alt="Menu Histórico, com o tempo de rega por dia nos últimos 30 dias">Histórico</button>
+    <button role="tab" id="m7" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="configuracoes" data-alt="Menu Configurações, com a lista de setores">Configurações</button>
   </div>
-  <div id="vista" role="tabpanel" aria-labelledby="m1"><p id="vista-txt">Setores em sequência ou em simultâneo, nos dias e à hora que escolher. Também rega por pulsos, com pausas entre regas. Se chover, suspenda um programa por umas horas.</p>
-  <figure class="monitor"><img id="vista-img" src="imagens/programacao.webp" width="1600" height="1000" loading="lazy" alt="Menu Programação, com a agenda do dia e a lista de programas"></figure></div>
+  <div id="vista" role="tabpanel" aria-labelledby="m1"><p id="vista-txt">Mostra a água a passar pela instalação, os setores a regar, o caudal, a pressão e o pH. É só para ver: nada aqui muda a rega por engano.</p>
+  <figure class="monitor"><img id="vista-img" src="imagens/painel.webp" srcset="imagens/painel-p.webp 800w, imagens/painel.webp 1600w" sizes="(max-width:980px) 95vw, 900px" width="1600" height="1000" loading="lazy" alt="Painel geral, com o esquema hidráulico e o estado de cada setor"></figure></div>
 </div></section>
 
 <section class="todas" id="funcoes"><div class="larg">
@@ -99,6 +121,7 @@
       <div><dt>Programas</dt><dd>Até 100</dd></div>
       <div><dt>Histórico</dt><dd>366 dias, por setor</dd></div>
       <div><dt>Sensores</dt><dd>Pressão, caudal, consumo elétrico da bomba, pH, condutividade e nível</dd></div>
+    <div><dt>Ficha técnica</dt><dd><a href="RegaDR_ficha_tecnica.pdf">Descarregar em PDF</a></dd></div>
     </dl>
   </div>
 </div></section>
@@ -106,7 +129,7 @@
 <section class="entrar"><div class="larg">
   <h2>Experimente o sistema antes de o instalar</h2>
   <p>É o mesmo painel que vai para o quadro, ligado a uma exploração inventada com sete setores. Crie programas, abra válvulas, avarie bombas e corte a energia. Pode acelerar o tempo até 30 vezes.</p>
-  <a class="bt cheio" href="simulador/">Entrar no ambiente simulado</a>
+  <p class="botoes"><a class="bt cheio" href="simulador/">Entrar no ambiente simulado</a><a class="bt" href="planear.html">Planear a sua instalação</a></p>
 </div></section>
 
 <section class="contacto" id="contacto" data-contacto hidden><div class="larg duas">
@@ -126,8 +149,9 @@
   </form>
 </div></section>
 </main>
-<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="funcoes.html">Funções</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
+<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="RegaDR_ficha_tecnica.pdf">Ficha técnica (PDF)</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
 <script src="contacto.config.js"></script>
+<script src="comum.js"></script>
 <script src="site.js"></script>
 <script src="contacto.js"></script>
 </body>

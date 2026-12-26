@@ -15,8 +15,9 @@
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 <header class="topo"><div class="larg">
   <a class="marca" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a7896"/><path d="M16 5.5c4 5.2 7.4 9.2 7.4 13.4a7.4 7.4 0 0 1-14.8 0c0-4.2 3.4-8.2 7.4-13.4z" fill="#fff"/></svg>RegaDR</a>
-  <nav aria-label="Secções"><a href="./#agua">O caminho da água</a><a href="funcoes.html">Funções</a><a href="./#painel">O painel</a><a href="./#quadro">A instalação</a><a href="./#contacto" data-contacto hidden>Pedir orçamento</a></nav>
-  <a class="bt cheio" href="simulador/">Abrir o simulador</a>
+  <nav id="nav" aria-label="Páginas"><a href="./#agua">O caminho da água</a><a href="./#painel">O painel</a><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="./#contacto" data-contacto hidden>Pedir orçamento</a></nav>
+  <a class="bt cheio" href="simulador/"><span class="longo">Abrir o simulador</span><span class="curto">Simulador</span></a>
+  <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
 <main id="conteudo" class="larg lista">
 <h1>Todas as funções e automações</h1>
@@ -78,7 +79,7 @@
 <li id="causa" data-auto><h3>Causa provável em cada alarme</h3><p>Cruza a pressão, o caudal e o consumo elétrico da bomba para distinguir uma rotura, uma obstrução ou uma bomba a perder força.</p><span class="auto">Automático</span><a href="simulador/#causa" aria-label="Ver no simulador: Causa provável em cada alarme">Ver no simulador</a></li>
 <li id="tendencia" data-auto><h3>Alerta de tendência</h3><p>Avisa quando um setor se afasta do normal rega após rega, antes de chegar ao limite.</p><span class="auto">Automático</span><a href="simulador/#tendencia" aria-label="Ver no simulador: Alerta de tendência">Ver no simulador</a></li>
 <li id="fugas" data-auto><h3>Deteção de fugas com a rega parada</h3><p>Se passar água quando está tudo fechado, avisa e conta a água perdida.</p><span class="auto">Automático</span><a href="simulador/#fugas" aria-label="Ver no simulador: Deteção de fugas com a rega parada">Ver no simulador</a></li>
-<li id="pressao-alta" data-auto><h3>Proteção contra pressão alta</h3><p>O pressostato desliga as bombas que protege e suspende a rega do setor.</p><span class="auto">Automático</span><a href="simulador/#pressao-alta" aria-label="Ver no simulador: Proteção contra pressão alta">Ver no simulador</a></li>
+<li id="pressao-alta" data-auto><h3>Proteção contra pressão alta</h3><p>O pressóstato desliga as bombas que protege e suspende a rega do setor.</p><span class="auto">Automático</span><a href="simulador/#pressao-alta" aria-label="Ver no simulador: Proteção contra pressão alta">Ver no simulador</a></li>
 </ul></section>
 <section class="grupo" id="bombas"><h2>Proteção das bombas</h2><ul>
 <li id="confirma" data-auto><h3>Confirma que a bomba está a trabalhar</h3><p>Usa a corrente e o contacto do contactor. Se a bomba falhar, suspende o programa. Os seguintes continuam marcados.</p><span class="auto">Automático</span><a href="simulador/#confirma" aria-label="Ver no simulador: Confirma que a bomba está a trabalhar">Ver no simulador</a></li>
@@ -124,8 +125,9 @@
 </ul></section>
 <p id="nada" hidden>Nenhuma função com essa palavra. Experimente outra, por exemplo “fuga” ou “programa”.</p>
 </main>
-<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="funcoes.html">Funções</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
+<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="RegaDR_ficha_tecnica.pdf">Ficha técnica (PDF)</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
 <script src="contacto.config.js"></script>
+<script src="comum.js"></script>
 <script src="funcoes-pagina.js"></script>
 </body>
 </html>

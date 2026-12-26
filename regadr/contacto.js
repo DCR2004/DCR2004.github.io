@@ -3,7 +3,8 @@
   'use strict';
   var onde = window.REGADR_CONTACTO && REGADR_CONTACTO.endereco, f = document.getElementById('form-contacto');
   if (!onde || !f) return;
-  document.querySelectorAll('[data-contacto]').forEach(function (x) { x.hidden = false; });
+  /* resumo feito em planear.html */
+  try { var pl = JSON.parse(sessionStorage.getItem('regadr-plano')); if (pl) { f.mensagem.value = pl.t + '\n\n'; f.setores.value = pl.s; sessionStorage.removeItem('regadr-plano'); } } catch (e) {}
   if (location.hash === '#contacto') document.getElementById('contacto').scrollIntoView();
   var aberto = Date.now(), aviso = document.getElementById('c-aviso'), bt = f.querySelector('button[type=submit]');
   function dizer(t, classe) { aviso.textContent = t; aviso.className = classe || ''; }
