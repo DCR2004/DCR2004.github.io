@@ -23,7 +23,8 @@ const SENHA_DEMO = '0000';
   // tipos de letra do próprio site (sem pedidos à Google)
   const letras = [['Space Grotesk', 'space-grotesk', [500, 600, 700]], ['IBM Plex Sans', 'plex-sans', [400, 500, 600]], ['IBM Plex Mono', 'plex-mono', [400, 500, 600]]]
     .map(([f, a, ps]) => ps.map(p => `@font-face{font-family:'${f}';font-weight:${p};font-display:swap;src:url(../fontes/${a}-${p}.woff2) format('woff2')}`).join('')).join('');
-  trocar(/@import url\('https:\/\/fonts\.googleapis[^;]*;[^;]*;[^;]*;[^)]*\);|@import url\('https:\/\/fonts\.googleapis[^)]*\);/, letras);
+  // (desde a versão 2026-12-26.1 as letras vêm dentro do painel; antes eram pedidas à Google)
+  trocar(/\/\* LETRAS [\s\S]*?\/\* FIM DAS LETRAS \*\/|@import url\('https:\/\/fonts\.googleapis[^;]*;[^;]*;[^;]*;[^)]*\);|@import url\('https:\/\/fonts\.googleapis[^)]*\);/, letras);
 
   // sem ligação ao AgroDR
   trocar(/^if\(\/\^https\?:\$\/\.test\(location\.protocol\)[^\n]*carregarLigacaoAgroDR, 5000\);[^\n]*$/m, '');
