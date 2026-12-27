@@ -2,35 +2,35 @@
 
 O site envia o pedido para uma função. Ela guarda-o na base de dados e avisa por e-mail. A mesma base de dados e a mesma função servem no Supabase e num servidor próprio.
 
-- `base_dados.sql`: cria a tabela `regadr.contactos`, num esquema separado do AgroDR.
+- `base_dados.sql`: cria a tabela `regadr.contactos`.
 - `index.ts`: a função (Deno).
-- `regadr/contacto.config.js`: o endereço da função. **Vazio, o formulário não aparece no site.**
+- `regadr/contacto.config.js`: o endereço da função. O formulário só aparece no site quando a base de dados responde e o e-mail está configurado.
 
 As senhas ficam sempre nas variáveis da função. Nunca as ponha neste repositório, que é público.
 
 ## Variáveis
 
-| Nome | Para quê | Exemplo |
+Com uma conta do Gmail bastam as duas primeiras.
+
+| Nome | Para quê | Se faltar |
 |---|---|---|
-| `REGADR_EMAIL_PARA` | quem recebe os pedidos | o seu e-mail |
-| `SMTP_SERVIDOR` | servidor de envio | `smtp.gmail.com` |
-| `SMTP_PORTA` | 465. O Supabase não deixa usar a 25 nem a 587 | `465` |
-| `SMTP_UTILIZADOR` | conta que envia | o seu e-mail |
-| `SMTP_SENHA` | no Gmail, uma "palavra-passe de aplicação" | |
-| `REGADR_SAL` | texto longo inventado, para baralhar os endereços de rede | |
-| `REGADR_ORIGENS` | sites autorizados, separados por vírgulas | `https://dcr2004.github.io` (omissão) |
-| `REGADR_MESES` | meses até apagar um pedido | `24` (omissão) |
+| `SMTP_UTILIZADOR` | conta que envia os avisos | o formulário não aparece no site |
+| `SMTP_SENHA` | no Gmail, uma [palavra-passe de aplicação](https://support.google.com/accounts/answer/185833) | o formulário não aparece no site |
+| `REGADR_EMAIL_PARA` | quem recebe os pedidos | a conta que envia |
+| `SMTP_SERVIDOR` | servidor de envio | `smtp.gmail.com`, se a conta for do Gmail |
+| `SMTP_PORTA` | porta de envio. O Supabase não deixa usar a 25 nem a 587 | `465` |
+| `REGADR_SAL` | texto longo inventado, para baralhar os endereços de rede | a ligação à base de dados, que é secreta |
+| `REGADR_ORIGENS` | sites autorizados, separados por vírgulas | `https://dcr2004.github.io` |
+| `REGADR_MESES` | meses até apagar um pedido | `24` |
 
 ## Agora: no Supabase
 
-1. **SQL Editor:** colar `base_dados.sql` e correr.
-2. **Edge Functions, criar uma função:** nome `regadr-contacto`, colar `index.ts` e publicar.
-3. Nas definições dessa função, **desligar a verificação do JWT**. O formulário é público e a função faz as suas próprias verificações.
-4. **Edge Functions, Secrets:** pôr as variáveis da tabela. A ligação à base de dados (`SUPABASE_DB_URL`) já lá está.
-5. Em `regadr/contacto.config.js`, pôr `https://<projeto>.supabase.co/functions/v1/regadr-contacto`.
-6. Enviar um pedido de teste pelo site.
+Projeto `regadr` (`cpicxujftpuyyvmazuno`), na Irlanda, separado do AgroDR. Criado em 27/12/2026, com a tabela e a função `regadr-contacto` já publicadas. A verificação do JWT está desligada, porque o formulário é público e a função faz as suas próprias verificações.
 
-Os pedidos veem-se em **Table Editor**, esquema `regadr`, tabela `contactos`. Se um e-mail falhar, o pedido fica guardado, o motivo aparece em `aviso_erro` e o aviso é repetido quando chegar o pedido seguinte.
+- **Pôr ou mudar o e-mail:** Edge Functions, Secrets, `SMTP_UTILIZADOR` e `SMTP_SENHA`.
+- **Ver os pedidos:** Table Editor, esquema `regadr`, tabela `contactos`. Se um e-mail falhar, o pedido fica guardado, o motivo aparece em `aviso_erro` e o aviso é repetido quando chegar o pedido seguinte.
+- **Mudar a função:** colar o `index.ts` novo em Edge Functions, `regadr-contacto`, e publicar.
+- **Pausa:** no plano gratuito, o Supabase pausa um projeto com pouca atividade durante 7 dias e avisa antes por e-mail. As visitas ao site geram alguma atividade, porque cada uma pergunta se o formulário está a funcionar. Em pausa, o formulário fica escondido e os dados mantêm-se. Para retomar: abrir o projeto e carregar em "Resume project".
 
 ## Mais tarde: num servidor próprio
 

@@ -8,5 +8,5 @@
     n.addEventListener('click', function (e) { if (e.target.closest('a')) por(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && n.classList.contains('aberto')) { por(false); b.focus(); } });
   }
-  if (window.REGADR_CONTACTO && REGADR_CONTACTO.endereco) document.querySelectorAll('[data-contacto]').forEach(function (x) { x.hidden = false; });
+  if (window.REGADR_CONTACTO) REGADR_CONTACTO.pronto(function () { document.querySelectorAll('[data-contacto]').forEach(function (x) { x.hidden = false; }); });
 })();

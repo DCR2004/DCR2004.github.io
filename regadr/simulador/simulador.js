@@ -152,7 +152,7 @@
     ['manual', 'manual', 'Abra um setor à mão', 'No Modo manual, ligue um setor e a bomba. O esquema mostra por onde passa a água.', function (e) { return e.modo === 'manual' && e.aRegar.length > 0; }],
     ['novo', 'programacao', 'Crie um programa', 'Escolha os setores, os dias, a hora e a duração.', function (e) { return e.programas.length > programasIniciais; }],
     ['pausa', 'programacao', 'Pause a rega e retome', 'Com um programa a decorrer. Cada setor continua no ponto em que estava.', function (e) { if (e.pausa) viuPausa = true; return viuPausa && !e.pausa; }],
-    ['avaria', 'alarmes', 'Provoque uma avaria', 'Escolha uma na lista abaixo e siga o que aparece em Alarmes.', function (e) { return !!inst.provocada && e.alarmes > alarmesAntes; }],
+    ['avaria', 'alarmes', 'Provoque uma avaria', 'Escolha uma na lista abaixo e siga o que o painel faz.', function (e) { return !!inst.provocada && (e.alarmes > alarmesAntes || (inst.avarias.filtro && e.aLimpar)); }],
     ['historico', 'historico', 'Veja quanta água gastou cada setor', 'Dois meses de rega, por dia e por setor.', function (e) { return e.vista === 'historico'; }],
     ['config', 'configuracoes', 'Mude a instalação', 'Entre com 0000, a senha de administrador, e junte um setor, uma bomba ou um sensor.', function (e) { return e.vista === 'configuracoes'; }]];
   function irPara(vista) { var n = w && w.document.querySelector('.nav-item[data-view="' + vista + '"]'); if (n) n.click(); fecharBancada(); }
@@ -238,7 +238,8 @@
 
   window.RegaSim.ver = function () { return { inst: inst, estado: estado, relogio: relogio }; };
   arrancar(); mostrarAvarias(); mostrarTarefas(); criarFuncoes();
-  $('pedir').closest('section').hidden = $('pedir').hidden = !(window.REGADR_CONTACTO && REGADR_CONTACTO.endereco);
+  $('pedir').closest('section').hidden = $('pedir').hidden = true;
+  if (window.REGADR_CONTACTO) REGADR_CONTACTO.pronto(function () { $('pedir').closest('section').hidden = $('pedir').hidden = false; });
   /* ligação direta a uma função: simulador/#fugas */
   function daLigacao() { var id = decodeURIComponent(location.hash.slice(1)); if (id && document.getElementById('f-' + id)) { $('bancada').classList.add('aberta'); $('abrir').setAttribute('aria-expanded', 'true'); aba(abas[1]); abrirFuncao(id, true); } }
   addEventListener('hashchange', daLigacao); daLigacao();

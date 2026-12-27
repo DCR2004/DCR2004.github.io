@@ -1,6 +1,6 @@
 -- RegaDR · pedidos de contacto do site.
 -- Serve no Supabase (SQL Editor) e em qualquer PostgreSQL 13 ou mais recente (psql -f base_dados.sql).
--- Pode correr-se mais do que uma vez. Fica num esquema próprio e não toca nas tabelas do AgroDR.
+-- Pode correr-se mais do que uma vez. Fica num esquema próprio.
 create schema if not exists regadr;
 
 create table if not exists regadr.contactos (

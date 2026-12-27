@@ -6,15 +6,18 @@ import nodemailer from "npm:nodemailer@6.9.16";
 
 const env = (k: string, omissao = "") => Deno.env.get(k) ?? omissao;
 const ORIGENS = env("REGADR_ORIGENS", "https://dcr2004.github.io").split(",").map((x) => x.trim());
-const PARA = env("REGADR_EMAIL_PARA");
+const CONTA = env("SMTP_UTILIZADOR");
+const PARA = env("REGADR_EMAIL_PARA") || CONTA; // sem mais nada, o aviso vai para a própria conta que envia
+const SERVIDOR = env("SMTP_SERVIDOR") || (/@(gmail|googlemail)\.com$/i.test(CONTA) ? "smtp.gmail.com" : "");
 const MESES = Number(env("REGADR_MESES", "24"));
-const sql = postgres(env("REGADR_BD") || env("SUPABASE_DB_URL"), { max: 2, prepare: false, idle_timeout: 20 });
+const LIGACAO = env("REGADR_BD") || env("SUPABASE_DB_URL");
+const sql = postgres(LIGACAO, { max: 2, prepare: false, idle_timeout: 20 });
 
 const porta = Number(env("SMTP_PORTA", "465"));
-const correio = PARA && env("SMTP_SERVIDOR")
+const correio = PARA && SERVIDOR && (!CONTA || env("SMTP_SENHA"))
   ? nodemailer.createTransport({
-    host: env("SMTP_SERVIDOR"), port: porta, secure: porta === 465,
-    auth: env("SMTP_UTILIZADOR") ? { user: env("SMTP_UTILIZADOR"), pass: env("SMTP_SENHA") } : undefined,
+    host: SERVIDOR, port: porta, secure: porta === 465,
+    auth: CONTA ? { user: CONTA, pass: env("SMTP_SENHA").replace(/\s+/g, "") } : undefined, // o Gmail mostra a palavra-passe de aplicação com espaços
     connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
   })
   : null;
@@ -30,7 +33,7 @@ const linha = (v: unknown, k: string) => {
 async function resumo(req: Request, info?: Deno.ServeHandlerInfo) {
   const rede = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() ||
     (info?.remoteAddr as Deno.NetAddr | undefined)?.hostname || "?";
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env("REGADR_SAL", "regadr") + rede));
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode((env("REGADR_SAL") || LIGACAO) + rede));
   return [...new Uint8Array(b)].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
@@ -45,7 +48,7 @@ async function avisar() {
     if (!meu.length) continue;
     try {
       await correio.sendMail({
-        from: { name: "Site RegaDR", address: env("SMTP_DE") || env("SMTP_UTILIZADOR") },
+        from: { name: "Site RegaDR", address: env("SMTP_DE") || CONTA },
         to: PARA, replyTo: { name: p.nome, address: p.email },
         subject: `RegaDR: ${p.assunto} (${p.nome})`,
         text: [`Assunto: ${p.assunto}`, `Nome: ${p.nome}`, `E-mail: ${p.email}`, `Telefone: ${p.telefone || "-"}`,
@@ -65,12 +68,17 @@ export async function tratar(req: Request, info?: Deno.ServeHandlerInfo): Promis
   const origem = req.headers.get("origin") ?? "", permitida = ORIGENS.includes(origem);
   const cab = {
     "Content-Type": "application/json; charset=utf-8", "Vary": "Origin", "Cache-Control": "no-store",
-    ...(permitida ? { "Access-Control-Allow-Origin": origem, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" } : {}),
+    ...(permitida ? { "Access-Control-Allow-Origin": origem, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" } : {}),
   };
   const sair = (estado: number, corpo: unknown) => new Response(JSON.stringify(corpo), { status: estado, headers: cab });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cab });
-  if (req.method !== "POST") return sair(405, { ok: false });
+  if (req.method !== "POST" && req.method !== "GET") return sair(405, { ok: false });
   if (!permitida) return sair(403, { ok: false, erro: "Pedido recusado." });
+  // o site pergunta se a base de dados está a responder, antes de o visitante escrever
+  if (req.method === "GET") {
+    try { await sql`select 1 from regadr.contactos limit 1`; return sair(200, { ok: true, correio: !!correio }); }
+    catch (e) { console.error("base de dados:", (e as Error).message); return sair(503, { ok: false }); }
+  }
   if (Number(req.headers.get("content-length") ?? 0) > 20000) return sair(413, { ok: false, erro: "A mensagem é demasiado longa." });
 
   let d: Record<string, unknown>;

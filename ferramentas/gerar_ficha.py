@@ -21,7 +21,7 @@ img{{display:block;width:78%;border-radius:8px;margin:12px 0 4px}}table{{width:1
 <img src="file://{R}/imagens/painel.webp"><p style="font-size:10pt;color:var(--tinta-2)">Painel geral, com dados simulados.</p>
 <h2>Características</h2><table>{''.join(f'<tr><td>{k}</td><td>{v}</td></tr>' for k, v in dados)}</table>
 <div class="p2"><h2 style="margin-top:0">{n} funções, {a} delas automáticas</h2><div class="g">{grupos}</div></div>
-<footer>Experimente o sistema completo num ambiente simulado: <a href="https://dcr2004.github.io/regadr/simulador/">dcr2004.github.io/regadr/simulador</a>. Características sujeitas a alteração.</footer></body></html>'''
+<footer>Desenvolvedor Diogo Rodrigues. <a href="https://dcr2004.github.io/regadr/simulador/">Experimente o sistema completo num ambiente simulado</a>. Características sujeitas a alteração.</footer></body></html>'''
 partilha = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><style>{base}
 body{{width:1200px;height:630px;overflow:hidden;position:relative;padding:64px 0 0 68px}}header{{display:flex;gap:16px;align-items:center;font:700 40px var(--tit)}}header svg{{width:54px}}
 h1{{font:700 58px/1.1 var(--tit);font-stretch:108%;letter-spacing:-.02em;width:470px;margin-top:62px}}p{{font-size:27px;color:var(--tinta-2);margin-top:26px;width:440px;line-height:1.4}}

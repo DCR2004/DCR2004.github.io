@@ -48,7 +48,7 @@ const SENHA_DEMO = '0000';
       modo: modoDoSistema(1), aRegar: sectors.filter(s=>s.status==='regando').map(s=>s.n),
       setores: sectors.map(s=>({n:s.n, tag:tagSetor(s)+'_COMANDO', mestres:mestresDoSetor(s).map(id=>tagMestreBase(mestres.find(m=>m.id===id))+'_COMANDO'), aut:s.aut})),
       programas: programs.map(p=>p.nome), aDecorrer: execucoesAtivas.filter(r=>!r.terminada).map(r=>r.nome),
-      pausa: !!pausaRega, alarmes: alarms.filter(a=>a.cls==='ativo').length, desbloqueado: unlocked, admin: acessoAdministrador,
+      pausa: !!pausaRega, alarmes: alarms.filter(a=>a.cls==='ativo').length, aLimpar: filtros.some(f=>getFiltroLimpeza(f.id).aLimpar), desbloqueado: unlocked, admin: acessoAdministrador,
       limpezas: filtros.some(f=>getFiltroLimpeza(f.id).aLimpar), pronto: dadosCarregados && scadaConnected
     };
   },

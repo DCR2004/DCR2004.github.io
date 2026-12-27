@@ -1,11 +1,11 @@
-/* Formulário de contacto. Só aparece quando contacto.config.js tem um endereço. */
+/* Formulário de contacto. Só aparece quando está pronto a receber pedidos (contacto.config.js). */
 (function () {
   'use strict';
   var onde = window.REGADR_CONTACTO && REGADR_CONTACTO.endereco, f = document.getElementById('form-contacto');
   if (!onde || !f) return;
   /* resumo feito em planear.html */
   try { var pl = JSON.parse(sessionStorage.getItem('regadr-plano')); if (pl) { f.mensagem.value = pl.t + '\n\n'; f.setores.value = pl.s; sessionStorage.removeItem('regadr-plano'); } } catch (e) {}
-  if (location.hash === '#contacto') document.getElementById('contacto').scrollIntoView();
+  if (location.hash === '#contacto') REGADR_CONTACTO.pronto(function () { document.getElementById('contacto').scrollIntoView(); });
   var aberto = Date.now(), aviso = document.getElementById('c-aviso'), bt = f.querySelector('button[type=submit]');
   function dizer(t, classe) { aviso.textContent = t; aviso.className = classe || ''; }
   function erro(c, t) { var e = document.getElementById(c.id + '-erro'); c.setAttribute('aria-invalid', t ? 'true' : 'false'); e.textContent = t || ''; return !t; }
