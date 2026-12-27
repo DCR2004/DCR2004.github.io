@@ -7,6 +7,9 @@
 <meta name="description" content="Experimente o painel RegaDR completo, ligado a uma instalação de rega simulada: programas, modo manual, fertirrega, alarmes e avarias.">
 <meta name="theme-color" content="#e9f0ee">
 <link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="preload" href="../fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fontes/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="simulador.css">
 </head>
@@ -19,19 +22,21 @@
     <button type="button" data-vel="1" aria-pressed="true">1×</button><button type="button" data-vel="10" aria-pressed="false">10×</button><button type="button" data-vel="30" aria-pressed="false">30×</button>
   </div>
   <button type="button" class="abrir" id="abrir" aria-expanded="false" aria-controls="bancada">Explorar</button>
+  <button type="button" class="maior" id="maior" aria-pressed="false">Painel maior</button>
   <a class="sair" href="../">Sair</a>
 </header>
 <main class="corpo">
   <h1 class="oculto">Ambiente simulado do RegaDR</h1>
   <section class="ecra" aria-label="Painel RegaDR">
     <iframe id="painel" title="Painel RegaDR a funcionar com a instalação simulada"></iframe>
+    <div class="a-abrir" id="a-abrir" role="status">A abrir o painel…</div>
     <div class="sem-luz" id="sem-luz" hidden><p><b>Sem energia</b><span id="sem-luz-txt"></span></p></div>
   </section>
   <aside class="bancada" id="bancada" aria-label="Experiências">
     <button type="button" class="fechar" id="fechar">Fechar</button>
     <div class="abas" role="tablist" aria-label="Painel lateral"><button type="button" role="tab" id="aba-exp" aria-controls="exp" aria-selected="true">Experiências</button><button type="button" role="tab" id="aba-fun" aria-controls="fun" aria-selected="false" tabindex="-1">Todas as funções</button></div>
     <div id="exp" role="tabpanel" aria-labelledby="aba-exp">
-    <section class="senhas"><h2>Senhas</h2><dl><div><dt>Operador</dt><dd>1234</dd></div><div><dt>Administrador</dt><dd>0000</dd></div></dl><p>O painel só pede senha para fazer alterações. As Configurações abrem com a de administrador.</p></section>
+    <section class="senhas"><h2>Senhas</h2><dl><div><dt>Operador</dt><dd>1234</dd></div><div><dt>Administrador</dt><dd>0000</dd></div></dl><p>Ver é livre. Para alterar, toque em “Só consulta”, no topo do painel. O menu Configurações só aparece com a senha de administrador.</p></section>
     <section><h2>Na instalação, agora</h2><dl class="leituras"><div><dt>Caudal</dt><dd id="l-q">–</dd></div><div><dt>Pressão</dt><dd id="l-p">–</dd></div><div><dt>Depósito</dt><dd id="l-n">–</dd></div></dl></section>
     <section><h2>Comece por aqui</h2><ul class="tarefas" id="tarefas"></ul><button type="button" class="bt largo" id="ver-funcoes">Ver todas as funções e automações</button></section>
     <section><h2>Provoque uma avaria</h2><p>Avaria-se a instalação, não o painel. Veja como ele reage.</p><div class="avarias" id="avarias"></div>

@@ -16,6 +16,9 @@
 <meta property="og:locale" content="pt_PT">
 <link rel="canonical" href="https://dcr2004.github.io/regadr/">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RegaDR","applicationCategory":"BusinessApplication","operatingSystem":"Raspberry Pi OS","inLanguage":"pt-PT","description":"Sistema de controlo de rega e fertirrega para explorações agrícolas.","url":"https://dcr2004.github.io/regadr/","author":{"@type":"Person","name":"Diogo Rodrigues"}}</script>
@@ -70,13 +73,13 @@
 <section class="painel" id="painel"><div class="larg">
   <h2>O painel, menu a menu</h2>
   <div class="menus" role="tablist" aria-label="Menus do painel">
-    <button role="tab" id="m1" aria-controls="vista" aria-selected="true" data-img="painel" data-alt="Painel geral, com o esquema hidráulico e o estado de cada setor">Painel geral</button>
-    <button role="tab" id="m2" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="programacao" data-alt="Menu Programação, com a agenda do dia e a lista de programas">Programação</button>
-    <button role="tab" id="m3" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="fertirrega" data-alt="Menu Fertirrega, com os depósitos de adubo, o agitador e a bomba">Fertirrega</button>
-    <button role="tab" id="m4" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="manual" data-alt="Menu Modo manual, com os botões para abrir cada válvula">Modo manual</button>
-    <button role="tab" id="m5" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="alarmes" data-alt="Menu Alarmes, com um setor bloqueado por suspeita de rotura">Alarmes</button>
-    <button role="tab" id="m6" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="historico" data-alt="Menu Histórico, com o tempo de rega por dia nos últimos 30 dias">Histórico</button>
-    <button role="tab" id="m7" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="configuracoes" data-alt="Menu Configurações, com a lista de setores">Configurações</button>
+    <button type="button" role="tab" id="m1" aria-controls="vista" aria-selected="true" data-img="painel" data-alt="Painel geral, com o esquema hidráulico e o estado de cada setor">Painel geral</button>
+    <button type="button" role="tab" id="m2" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="programacao" data-alt="Menu Programação, com a agenda do dia e a lista de programas">Programação</button>
+    <button type="button" role="tab" id="m3" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="fertirrega" data-alt="Menu Fertirrega, com os depósitos de adubo, o agitador e a bomba">Fertirrega</button>
+    <button type="button" role="tab" id="m4" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="manual" data-alt="Menu Modo manual, com os botões para abrir cada válvula">Modo manual</button>
+    <button type="button" role="tab" id="m5" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="alarmes" data-alt="Menu Alarmes, com um setor bloqueado por suspeita de rotura">Alarmes</button>
+    <button type="button" role="tab" id="m6" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="historico" data-alt="Menu Histórico, com o tempo de rega por dia nos últimos 30 dias">Histórico</button>
+    <button type="button" role="tab" id="m7" aria-controls="vista" aria-selected="false" tabindex="-1" data-img="configuracoes" data-alt="Menu Configurações, com a lista de setores">Configurações</button>
   </div>
   <div id="vista" role="tabpanel" aria-labelledby="m1"><p id="vista-txt">Mostra a água a passar pela instalação, os setores a regar, o caudal, a pressão e o pH. É só para ver: nada aqui muda a rega por engano.</p>
   <figure class="monitor"><img id="vista-img" src="imagens/painel.webp" srcset="imagens/painel-p.webp 800w, imagens/painel.webp 1600w" sizes="(max-width:980px) 95vw, 900px" width="1600" height="1000" loading="lazy" alt="Painel geral, com o esquema hidráulico e o estado de cada setor"></figure></div>
@@ -109,7 +112,7 @@
     <div class="texto">
       <h3>Trabalha sem internet</h3><p>Tudo corre num Raspberry Pi dentro do quadro. Os programas, os alarmes e o histórico ficam guardados lá.</p>
       <h3>Aguenta uma falha de energia</h3><p>Quando a luz volta, o painel abre sozinho com a configuração toda. Uma rega interrompida só continua se ainda for hora dela.</p>
-      <h3>Protegido por duas senhas</h3><p>Ver é livre. O operador altera a rega com a senha dele. A configuração da instalação só abre com a de administrador.</p>
+      <h3>Protegido por duas senhas</h3><p>Ver é livre. O operador altera a rega com a senha dele. O menu Configurações, onde se muda a instalação, só aparece com a de administrador.</p>
       <h3>Ligado ao AgroDR</h3><p>No <a href="https://dcr2004.github.io/agrodr/apresentacao.html">AgroDR</a>, a gestão da exploração, pode criar e alterar programas de rega. As regas e as fertirregas feitas entram no caderno de campo.</p>
     </div>
     <dl class="ficha">
@@ -121,7 +124,7 @@
       <div><dt>Programas</dt><dd>Até 100</dd></div>
       <div><dt>Histórico</dt><dd>366 dias, por setor</dd></div>
       <div><dt>Sensores</dt><dd>Pressão, caudal, consumo elétrico da bomba, pH, condutividade e nível</dd></div>
-    <div><dt>Ficha técnica</dt><dd><a href="RegaDR_ficha_tecnica.pdf">Descarregar em PDF</a></dd></div>
+      <div><dt>Ficha técnica</dt><dd><a href="RegaDR_ficha_tecnica.pdf">Descarregar em PDF</a></dd></div>
     </dl>
   </div>
 </div></section>
@@ -136,20 +139,20 @@
   <div class="texto"><h2>Peça informações ou um orçamento</h2><p>Diga-nos como é a sua instalação: de onde vem a água, quantos setores tem e se faz fertirrega. Quanto mais souber, mais certo é o orçamento.</p></div>
   <form id="form-contacto">
     <div class="campo"><label for="c-assunto">O que pretende</label><select id="c-assunto" name="assunto"><option>Orçamento</option><option>Informações</option><option>Outro assunto</option></select></div>
-    <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" name="nome" autocomplete="name" maxlength="120" required aria-describedby="c-nome-erro"><p class="erro" id="c-nome-erro"></p></div>
+    <div class="campo"><label for="c-nome">Nome</label><input type="text" id="c-nome" name="nome" autocomplete="name" maxlength="120" required aria-describedby="c-nome-erro"><p class="erro" id="c-nome-erro"></p></div>
     <div class="campo"><label for="c-email">E-mail</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="c-email-erro"><p class="erro" id="c-email-erro"></p></div>
     <div class="campo meio"><label for="c-telefone">Telefone (opcional)</label><input id="c-telefone" name="telefone" type="tel" autocomplete="tel" maxlength="30"></div>
-    <div class="campo meio"><label for="c-localidade">Concelho (opcional)</label><input id="c-localidade" name="localidade" autocomplete="address-level2" maxlength="120"></div>
-    <div class="campo"><label for="c-setores">Número de setores de rega (opcional)</label><input id="c-setores" name="setores" inputmode="numeric" maxlength="4"></div>
+    <div class="campo meio"><label for="c-localidade">Concelho (opcional)</label><input type="text" id="c-localidade" name="localidade" autocomplete="address-level2" maxlength="120"></div>
+    <div class="campo"><label for="c-setores">Número de setores de rega (opcional)</label><input type="text" id="c-setores" name="setores" inputmode="numeric" maxlength="4"></div>
     <div class="campo"><label for="c-mensagem">Mensagem</label><textarea id="c-mensagem" name="mensagem" rows="5" maxlength="4000" required aria-describedby="c-mensagem-erro"></textarea><p class="erro" id="c-mensagem-erro"></p></div>
-    <div class="armadilha" aria-hidden="true"><label>Não preencha <input name="pagina" tabindex="-1" autocomplete="off"></label></div>
+    <div class="armadilha" aria-hidden="true"><label>Não preencha <input type="text" name="pagina" tabindex="-1" autocomplete="off"></label></div>
     <p class="nota">Usamos estes dados só para responder ao seu pedido. <a href="privacidade.html">Como tratamos os seus dados</a>.</p>
     <button type="submit" class="bt cheio">Enviar pedido</button>
     <p id="c-aviso" role="status"></p>
   </form>
 </div></section>
 </main>
-<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="RegaDR_ficha_tecnica.pdf">Ficha técnica (PDF)</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
+<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="simulador/">Simulador</a><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="RegaDR_ficha_tecnica.pdf">Ficha técnica (PDF)</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
 <script src="contacto.config.js"></script>
 <script src="comum.js"></script>
 <script src="site.js"></script>

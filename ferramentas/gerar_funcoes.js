@@ -13,6 +13,9 @@ ini = ini.replace(/(<!-- funcoes -->)[\s\S]*?(<!-- \/funcoes -->)/, `$1\n    <h2
 fs.writeFileSync(path.join(R, 'index.html'), ini);
 const topo = ini.slice(ini.indexOf('<header class="topo">'), ini.indexOf('</header>') + 9).replace(/href="#/g, 'href="./#');
 const rodape = ini.slice(ini.indexOf('<footer>'), ini.indexOf('</footer>') + 9);
+const LETRAS = ['archivo', 'plex-sans-400', 'plex-sans-600'].map(x => `<link rel="preload" href="fontes/${x}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
+const partilha = (n, t, d) => `<meta property="og:title" content="${t} · RegaDR">\n<meta property="og:description" content="${d}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="https://dcr2004.github.io/regadr/${n}">\n<meta property="og:image" content="https://dcr2004.github.io/regadr/imagens/partilha.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:locale" content="pt_PT">`;
+const topoDe = n => topo.replace(`href="${n}"`, `href="${n}" aria-current="page"`);
 const corpo = G.map(g => `<section class="grupo" id="${g.id}"><h2>${e(g.nome)}</h2><ul>\n${g.f.map(x => `<li id="${x.id}"${x.auto ? ' data-auto' : ''}><h3>${e(x.nome)}</h3><p>${e(x.d)}</p>${x.auto ? '<span class="auto">Automático</span>' : ''}${x.c ? `<a href="simulador/#${x.id}" aria-label="Ver no simulador: ${e(x.nome)}">Ver no simulador</a>` : '<span class="real">Só na instalação real</span>'}</li>`).join('\n')}\n</ul></section>`).join('\n');
 fs.writeFileSync(path.join(R, 'funcoes.html'), `<!DOCTYPE html>
 <html lang="pt-PT">
@@ -22,14 +25,16 @@ fs.writeFileSync(path.join(R, 'funcoes.html'), `<!DOCTYPE html>
 <title>Todas as funções e automações · RegaDR</title>
 <meta name="description" content="As ${todas.length} funções do RegaDR: programas de rega, fertirrega, pH, filtros, deteção de fugas, proteção das bombas, alarmes e histórico.">
 <meta name="theme-color" content="#e9f0ee">
+${partilha('funcoes.html', 'Todas as funções e automações', `As ${todas.length} funções do sistema, grupo a grupo, para experimentar no simulador.`)}
 <link rel="canonical" href="https://dcr2004.github.io/regadr/funcoes.html">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+${LETRAS}
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
-${topo}
+${topoDe('funcoes.html')}
 <main id="conteudo" class="larg lista">
 <h1>Todas as funções e automações</h1>
 <p class="intro">São ${todas.length}, e ${autos} trabalham sozinhas. Escolha uma para a experimentar no simulador.</p>
@@ -59,14 +64,15 @@ for (const n of nomes) {
 <title>${m('titulo')} · RegaDR</title>
 <meta name="description" content="${m('descricao')}">
 <meta name="theme-color" content="#e9f0ee">
-${no ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="https://dcr2004.github.io/regadr/${n}">`}
+${no ? '<meta name="robots" content="noindex">' : `${partilha(n, m('titulo'), m('descricao'))}\n<link rel="canonical" href="https://dcr2004.github.io/regadr/${n}">`}
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+${LETRAS}
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="site.css">
 ${faq.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq })}</script>\n` : ''}</head>
 <body>
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
-${topo}
+${topoDe(n)}
 <main id="conteudo" class="larg lista ${m('classe')}">
 ${corpo.trim()}
 </main>

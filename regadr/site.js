@@ -17,7 +17,7 @@
   var TEXTO = {
     painel: 'Mostra a água a passar pela instalação, os setores a regar, o caudal, a pressão e o pH. É só para ver: nada aqui muda a rega por engano.',
     manual: 'Liga e desliga cada válvula, bomba e filtro, um a um, com o esquema à vista. Pode também regar uma só vez e o sistema volta sozinho ao automático.',
-    configuracoes: 'Aqui se monta a instalação: setores, bombas, filtros, depósitos, sensores e os limites de cada alarme. Só abre com a senha de administrador.',
+    configuracoes: 'Aqui se monta a instalação: setores, bombas, filtros, depósitos, sensores e os limites de cada alarme. Este menu só aparece com a senha de administrador.',
     programacao: 'Setores em sequência ou em simultâneo, nos dias e à hora que escolher. Também rega por pulsos, com pausas entre regas. Se chover, suspenda um programa por umas horas.',
     fertirrega: 'Os depósitos de adubo enchem e esvaziam pelas boias. O agitador liga antes da injeção. Vários depósitos podem ser usados ao mesmo tempo ou um a seguir ao outro.',
     alarmes: 'Cada alarme diz o que aconteceu, onde e a causa provável. Fica na lista até alguém o dar como resolvido, e um setor bloqueado não rega até lá.',

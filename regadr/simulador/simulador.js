@@ -51,6 +51,8 @@
     if (!bd) { inst = new N.Instalacao(); inst.aoMudarAvarias = function () { mostrarAvarias(); mostrarFuncoes(); }; bd = JSON.stringify(N.configuracao(relogio.agora())); programasIniciais = JSON.parse(bd).dados.programs.length; }
     inst.cmd = {}; ligacoes = {}; estado = null; w = null;
     var minha = geracao;
+    $('a-abrir').hidden = false;   /* tapa o painel enquanto ele se desenha */
+    setTimeout(function () { if (minha === geracao) $('a-abrir').hidden = true; }, 8000);
     quadro.onload = function () { if (minha === geracao) ligar(minha); };
     quadro.src = 'painel.html?' + geracao;
   }
@@ -88,6 +90,7 @@
         try { w.q2(x, v); } catch (e) { console.error(x, e); }
       });
       if (contagem % 8 === 0) w.q3(true);
+      if (estado.pronto && !$('a-abrir').hidden) $('a-abrir').hidden = true;
       contagem++;
     }, 500, true, []);
   }
@@ -151,7 +154,7 @@
     ['pausa', 'programacao', 'Pause a rega e retome', 'Com um programa a decorrer. Cada setor continua no ponto em que estava.', function (e) { if (e.pausa) viuPausa = true; return viuPausa && !e.pausa; }],
     ['avaria', 'alarmes', 'Provoque uma avaria', 'Escolha uma na lista abaixo e siga o que aparece em Alarmes.', function (e) { return !!inst.provocada && e.alarmes > alarmesAntes; }],
     ['historico', 'historico', 'Veja quanta água gastou cada setor', 'Dois meses de rega, por dia e por setor.', function (e) { return e.vista === 'historico'; }],
-    ['config', 'configuracoes', 'Mude a instalação', 'Junte um setor, uma bomba ou um sensor. Pede a senha de administrador.', function (e) { return e.vista === 'configuracoes'; }]];
+    ['config', 'configuracoes', 'Mude a instalação', 'Entre com 0000, a senha de administrador, e junte um setor, uma bomba ou um sensor.', function (e) { return e.vista === 'configuracoes'; }]];
   function irPara(vista) { var n = w && w.document.querySelector('.nav-item[data-view="' + vista + '"]'); if (n) n.click(); fecharBancada(); }
   function mostrarTarefas() {
     var ul = $('tarefas'); ul.innerHTML = '';
@@ -196,7 +199,7 @@
         c.hidden = true; c.appendChild(el('p', '', x.d));
         var p = el('p', 'como'); p.appendChild(el('b', '', x.c ? 'Como ver aqui: ' : 'Só na instalação real. ')); p.appendChild(document.createTextNode(x.c || 'O simulador não a consegue mostrar.')); c.appendChild(p);
         var acoes = el('div', 'acoes');
-        if (x.c) acoes.appendChild(botao('Abrir ' + MENUS[x.v], function () { irPara(x.v); }));
+        if (x.c) acoes.appendChild(botao('Abrir ' + MENUS[x.v] + (x.v === 'configuracoes' ? ' (senha 0000)' : ''), function () { irPara(x.v); }));
         if (x.a) {
           var av = botao(x.a === 'corte' ? 'Cortar a energia' : 'Provocar a avaria', function () { if (x.a === 'corte') $('corte').click(); else avariar(x.a, !inst.avarias[x.a]); });
           av.dataset.avaria = x.a; acoes.appendChild(av);
@@ -223,6 +226,9 @@
       $('l-q').textContent = f(inst.ver.q, 1) + ' m³/h'; $('l-p').textContent = f(inst.ver.p, 1) + ' bar'; $('l-n').textContent = Math.round(inst.ver.nivel * 100) + ' %';
     }
   }, 500);
+
+  /* ---------- painel maior: esconde a coluna do lado (ecrãs grandes) ---------- */
+  $('maior').onclick = function () { var on = document.body.classList.toggle('so-painel'); this.setAttribute('aria-pressed', on); this.textContent = on ? 'Mostrar experiências' : 'Painel maior'; };
 
   /* ---------- gaveta (ecrãs pequenos) ---------- */
   function fecharBancada() { $('bancada').classList.remove('aberta'); $('abrir').setAttribute('aria-expanded', 'false'); }

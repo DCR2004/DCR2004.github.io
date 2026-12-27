@@ -19,11 +19,21 @@
     s.agitador = s.agitador && fert; s.acido = s.acido && s.ph; s.limpeza = s.limpeza && v.filtros > 0;
     var bombas = v.origem + v.rega, fertB = fert ? 1 : 0;
     /* o mesmo que o painel pede: um comando por equipamento, dois por depósito de adubo (encher e esvaziar) */
-    var saidas = v.setores + v.mestres + bombas + fertB + (s.limpeza ? v.filtros : 0) + v.adubos * 2 + (s.agitador ? 1 : 0) + (s.acido ? 1 : 0);
-    var contactos = (bombas + fertB) * (s.seletor ? 2 : 1) + v.origem + v.depositos + v.adubos * 2 + (s.agitador ? 1 : 0) + (s.acido ? 1 : 0) + (s.pressostato ? 1 : 0);
-    var medidas = (s.caudal ? 1 : 0) + (s.pressao ? Math.max(1, v.filtros * 2) : 0) + (s.consumo ? bombas : 0) + (s.ph ? 2 : 0);
-    $('r-saidas').textContent = saidas; $('r-contactos').textContent = contactos; $('r-medidas').textContent = medidas;
-    var g = ['Rega por programas de ' + pl(v.setores, 'setor', 'setores') + ', com falhas de energia incluídas'], n = [];
+    var parcelas = {
+      saidas: [[v.setores, 'válvula de setor', 'válvulas de setor'], [v.mestres, 'válvula mestre', 'válvulas mestre'], [bombas, 'bomba de água', 'bombas de água'], [fertB, 'bomba de fertirrega', ''],
+        [s.limpeza ? v.filtros : 0, 'limpeza de filtro', 'limpezas de filtro'], [v.adubos * 2, '', 'válvulas dos depósitos de adubo'], [s.agitador ? 1 : 0, 'agitador', ''], [s.acido ? 1 : 0, 'bomba doseadora de ácido', '']],
+      contactos: [[bombas + fertB, 'confirmação de que a bomba ligou', 'confirmações de que as bombas ligaram'], [s.seletor ? bombas + fertB : 0, 'posição de seletor', 'posições dos seletores'], [v.origem + v.depositos, 'nível de água', 'níveis de água'],
+        [v.adubos * 2, '', 'boias dos depósitos de adubo'], [s.agitador ? 1 : 0, 'confirmação do agitador', ''], [s.acido ? 1 : 0, 'boia do ácido', ''], [s.pressostato ? 1 : 0, 'aviso de pressão alta', '']],
+      medidas: [[s.caudal ? 1 : 0, 'caudal', ''], [s.pressao ? Math.max(1, v.filtros * 2) : 0, 'pressão', 'pressões (antes e depois de cada filtro)'], [s.consumo ? bombas : 0, 'consumo elétrico', 'consumos elétricos'], [s.ph ? 1 : 0, 'pH', ''], [s.ph ? 1 : 0, 'condutividade', '']]
+    }, soma = {};
+    Object.keys(parcelas).forEach(function (k) {
+      var ps = parcelas[k].filter(function (x) { return x[0]; });
+      soma[k] = ps.reduce(function (t, x) { return t + x[0]; }, 0);
+      $('r-' + k).textContent = soma[k];
+      $('q-' + k).textContent = ps.map(function (x) { return x[0] + '\u00a0' + (x[0] === 1 ? x[1] : x[2]); }).join(', ') || 'Nenhuma';
+    });
+    var saidas = soma.saidas, contactos = soma.contactos, medidas = soma.medidas;
+    var g = ['Rega por programas de ' + pl(v.setores, 'setor', 'setores') + ', que continua depois de uma falha de energia'], n = [];
     if (v.depositos) g.push('Enchimento automático ' + (v.depositos === 1 ? 'do depósito' : 'dos ' + v.depositos + ' depósitos'));
     if (bombas) g.push('Bombas paradas a tempo quando falta a água ou quando não ligam');
     (s.caudal ? g : n).push('Água gasta por setor e aviso de fugas');
@@ -36,7 +46,7 @@
     if (!s.pressostato) n.push('Paragem imediata das bombas por pressão alta');
     lista('r-ganha', g); lista('r-falta', n); $('r-falta-caixa').hidden = !n.length;
     var sim = []; [['limpeza', 'limpeza automática dos filtros'], ['agitador', 'agitador'], ['ph', 'medição de pH e condutividade'], ['acido', 'correção do pH com ácido'], ['caudal', 'medição do caudal'], ['pressao', 'medição da pressão'], ['consumo', 'consumo elétrico das bombas'], ['pressostato', 'proteção contra pressão alta'], ['seletor', 'seletor no quadro']].forEach(function (x) { if (s[x[0]]) sim.push(x[1]); });
-    texto = ['A minha instalação (RegaDR)', 'Bombas de furo, poço ou rio: ' + v.origem, 'Depósitos de água: ' + v.depositos, 'Bombas de rega: ' + v.rega, 'Setores de rega: ' + v.setores, 'Válvulas mestre: ' + v.mestres, 'Filtros: ' + v.filtros, 'Depósitos de adubo: ' + v.adubos, 'Com: ' + (sim.join(', ') || 'só o essencial'), 'Estimativa: ' + saidas + ' equipamentos a comandar, ' + contactos + ' avisos a receber, ' + medidas + ' medições'].join('\n');
+    texto = ['A minha instalação (RegaDR)', 'Bombas de furo, poço ou rio: ' + v.origem, 'Depósitos de água: ' + v.depositos, 'Bombas de rega: ' + v.rega, 'Setores de rega: ' + v.setores, 'Válvulas mestre: ' + v.mestres, 'Filtros: ' + v.filtros, 'Depósitos de adubo: ' + v.adubos, 'Com: ' + (sim.join(', ') || 'só o essencial'), 'Estimativa: ' + saidas + ' equipamentos a ligar e desligar, ' + contactos + ' sinais a receber, ' + medidas + ' valores a medir'].join('\n');
     $('r-aviso').textContent = '';
   }
   $('copiar').onclick = async function () {

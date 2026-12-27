@@ -6,8 +6,19 @@
 <title>Todas as funções e automações · RegaDR</title>
 <meta name="description" content="As 77 funções do RegaDR: programas de rega, fertirrega, pH, filtros, deteção de fugas, proteção das bombas, alarmes e histórico.">
 <meta name="theme-color" content="#e9f0ee">
+<meta property="og:title" content="Todas as funções e automações · RegaDR">
+<meta property="og:description" content="As 77 funções do sistema, grupo a grupo, para experimentar no simulador.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dcr2004.github.io/regadr/funcoes.html">
+<meta property="og:image" content="https://dcr2004.github.io/regadr/imagens/partilha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_PT">
 <link rel="canonical" href="https://dcr2004.github.io/regadr/funcoes.html">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -15,7 +26,7 @@
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 <header class="topo"><div class="larg">
   <a class="marca" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a7896"/><path d="M16 5.5c4 5.2 7.4 9.2 7.4 13.4a7.4 7.4 0 0 1-14.8 0c0-4.2 3.4-8.2 7.4-13.4z" fill="#fff"/></svg>RegaDR</a>
-  <nav id="nav" aria-label="Páginas"><a href="./#agua">O caminho da água</a><a href="./#painel">O painel</a><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="./#contacto" data-contacto hidden>Pedir orçamento</a></nav>
+  <nav id="nav" aria-label="Páginas"><a href="./#agua">O caminho da água</a><a href="./#painel">O painel</a><a href="funcoes.html" aria-current="page">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="./#contacto" data-contacto hidden>Pedir orçamento</a></nav>
   <a class="bt cheio" href="simulador/"><span class="longo">Abrir o simulador</span><span class="curto">Simulador</span></a>
   <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
@@ -102,7 +113,7 @@
 <li id="modos"><h3>Automático, Manual e Desligado</h3><p>Em Desligado nada liga, para se poder trabalhar na instalação em segurança.</p><a href="simulador/#modos" aria-label="Ver no simulador: Automático, Manual e Desligado">Ver no simulador</a></li>
 <li id="manual"><h3>Comando à mão de cada equipamento</h3><p>Liga e desliga setores, válvulas, bombas, agitador e filtros, um a um.</p><a href="simulador/#manual" aria-label="Ver no simulador: Comando à mão de cada equipamento">Ver no simulador</a></li>
 <li id="uma-vez" data-auto><h3>Rega manual de uma só vez</h3><p>Rega os setores que escolher durante o tempo que quiser. No fim, volta sozinha ao Automático.</p><span class="auto">Automático</span><a href="simulador/#uma-vez" aria-label="Ver no simulador: Rega manual de uma só vez">Ver no simulador</a></li>
-<li id="senhas"><h3>Senhas de operador e de administrador</h3><p>Ver é livre. O operador altera a rega e só o administrador altera a instalação.</p><a href="simulador/#senhas" aria-label="Ver no simulador: Senhas de operador e de administrador">Ver no simulador</a></li>
+<li id="senhas"><h3>Senhas de operador e de administrador</h3><p>Ver é livre. O operador altera a rega. O menu Configurações só aparece com a senha de administrador.</p><a href="simulador/#senhas" aria-label="Ver no simulador: Senhas de operador e de administrador">Ver no simulador</a></li>
 <li id="bloqueio" data-auto><h3>Bloqueio por falta de uso</h3><p>Ao fim de algum tempo sem toques, volta a pedir a senha e mostra o Painel geral.</p><span class="auto">Automático</span><a href="simulador/#bloqueio" aria-label="Ver no simulador: Bloqueio por falta de uso">Ver no simulador</a></li>
 <li id="sem-teclado"><h3>Feito para o toque</h3><p>Os números mudam-se com botões e os nomes vêm preenchidos. Não é preciso teclado.</p><a href="simulador/#sem-teclado" aria-label="Ver no simulador: Feito para o toque">Ver no simulador</a></li>
 <li id="varios-ecras" data-auto><h3>Vários ecrãs, um só a comandar</h3><p>Outros ecrãs na rede local acompanham a rega. Se o que comanda falhar, outro assume passados 15 segundos.</p><span class="auto">Automático</span><span class="real">Só na instalação real</span></li>
@@ -125,7 +136,7 @@
 </ul></section>
 <p id="nada" hidden>Nenhuma função com essa palavra. Experimente outra, por exemplo “fuga” ou “programa”.</p>
 </main>
-<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="RegaDR_ficha_tecnica.pdf">Ficha técnica (PDF)</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
+<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="simulador/">Simulador</a><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="RegaDR_ficha_tecnica.pdf">Ficha técnica (PDF)</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
 <script src="contacto.config.js"></script>
 <script src="comum.js"></script>
 <script src="funcoes-pagina.js"></script>

@@ -6,8 +6,19 @@
 <title>Planeie a sua instalação · RegaDR</title>
 <meta name="description" content="Diga como é a sua rega e veja o que o RegaDR vai comandar, vigiar e medir. No fim, leve um resumo para pedir o orçamento.">
 <meta name="theme-color" content="#e9f0ee">
+<meta property="og:title" content="Planeie a sua instalação · RegaDR">
+<meta property="og:description" content="Diga como é a sua rega e veja o que o RegaDR vai comandar, vigiar e medir. No fim, leve um resumo para pedir o orçamento.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dcr2004.github.io/regadr/planear.html">
+<meta property="og:image" content="https://dcr2004.github.io/regadr/imagens/partilha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_PT">
 <link rel="canonical" href="https://dcr2004.github.io/regadr/planear.html">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -15,7 +26,7 @@
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 <header class="topo"><div class="larg">
   <a class="marca" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a7896"/><path d="M16 5.5c4 5.2 7.4 9.2 7.4 13.4a7.4 7.4 0 0 1-14.8 0c0-4.2 3.4-8.2 7.4-13.4z" fill="#fff"/></svg>RegaDR</a>
-  <nav id="nav" aria-label="Páginas"><a href="./#agua">O caminho da água</a><a href="./#painel">O painel</a><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="./#contacto" data-contacto hidden>Pedir orçamento</a></nav>
+  <nav id="nav" aria-label="Páginas"><a href="./#agua">O caminho da água</a><a href="./#painel">O painel</a><a href="funcoes.html">Funções</a><a href="planear.html" aria-current="page">Planear</a><a href="perguntas.html">Perguntas</a><a href="./#contacto" data-contacto hidden>Pedir orçamento</a></nav>
   <a class="bt cheio" href="simulador/"><span class="longo">Abrir o simulador</span><span class="curto">Simulador</span></a>
   <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
@@ -52,7 +63,7 @@
 </form>
 <section class="resumo" aria-live="polite" aria-labelledby="r-tit">
   <h2 id="r-tit">A sua estimativa</h2>
-  <dl><div><dt>Equipamentos a comandar</dt><dd id="r-saidas"></dd></div><div><dt>Avisos a receber</dt><dd id="r-contactos"></dd></div><div><dt>Medições</dt><dd id="r-medidas"></dd></div></dl>
+  <dl><div><dt>Equipamentos que o sistema liga e desliga<small id="q-saidas"></small></dt><dd id="r-saidas"></dd></div><div><dt>Sinais que o sistema recebe<small id="q-contactos"></small></dt><dd id="r-contactos"></dd></div><div><dt>Valores que o sistema mede<small id="q-medidas"></small></dt><dd id="r-medidas"></dd></div></dl>
   <h3>O que ganha</h3><ul id="r-ganha"></ul>
   <div id="r-falta-caixa"><h3>O que fica sem ter</h3><ul id="r-falta"></ul></div>
   <div class="botoes"><button type="button" class="bt cheio" id="copiar">Copiar o resumo</button><button type="button" class="bt" id="imprimir">Imprimir</button><a class="bt" id="usar" href="./#contacto" data-contacto hidden>Usar no pedido de orçamento</a></div>
@@ -63,7 +74,7 @@
 <section class="preparar"><h2>O que ajuda a fazer um orçamento certo</h2>
 <ul><li>Fotografias do quadro elétrico, aberto e fechado, e da casa de rega.</li><li>A potência e a tensão de cada bomba, que vêm na chapa do motor.</li><li>A marca e a tensão das eletroválvulas.</li><li>A distância da casa de rega às válvulas mais longe.</li><li>O programador que usa agora e o que gostava que ele fizesse.</li></ul></section>
 </main>
-<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="RegaDR_ficha_tecnica.pdf">Ficha técnica (PDF)</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
+<footer><div class="larg"><span>RegaDR, desenvolvido por Diogo Rodrigues</span><a href="simulador/">Simulador</a><a href="funcoes.html">Funções</a><a href="planear.html">Planear</a><a href="perguntas.html">Perguntas</a><a href="RegaDR_ficha_tecnica.pdf">Ficha técnica (PDF)</a><a href="privacidade.html" data-contacto hidden>Privacidade</a><span>As imagens mostram dados simulados.</span></div></footer>
 <script src="contacto.config.js"></script>
 <script src="comum.js"></script>
 <script src="planear.js"></script>

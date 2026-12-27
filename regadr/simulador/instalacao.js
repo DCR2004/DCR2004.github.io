@@ -125,9 +125,9 @@
         sensoresList: [
           { id: 1, nome: 'Caudal', local: 'filtro-1', unidade: 'm³/h', metric: 'caudal' }, { id: 2, nome: 'Pressão à entrada do filtro', local: 'filtro-1', posicao: 'entrada', unidade: 'bar', metric: 'generic' },
           { id: 3, nome: 'Pressão à saída do filtro', local: 'filtro-1', posicao: 'saida', unidade: 'bar', metric: 'pressao' }, 
-          { id: 5, nome: 'Consumo elétrico da bomba de rega', local: 'bomba-aux-1', unidade: 'Consumo', metric: 'generic' }, { id: 6, nome: 'pH na rede', local: 'injecao-depois', unidade: 'pH', metric: 'generic' },
+          { id: 5, nome: 'Consumo elétrico da bomba', local: 'bomba-aux-1', unidade: 'Consumo', metric: 'generic' }, { id: 6, nome: 'pH na rede', local: 'injecao-depois', unidade: 'pH', metric: 'generic' },
           { id: 7, nome: 'CE na rede', local: 'injecao-depois', unidade: 'CE', metric: 'generic' }].map(function (s, i) { return Object.assign(s, { aut: 'AUT-01', porta: 'AI' + (i + 1), sistemaId: 1 }); }),
-        pressostatos: [{ id: 1, nome: 'Pressostato de alta pressão', aut: 'AUT-01', bombaRoles: ['bomba-aux-1'], sistemaId: 1, tagN: 1 }],
+        pressostatos: [{ id: 1, nome: 'Pressóstato de alta pressão', aut: 'AUT-01', bombaRoles: ['bomba-aux-1'], sistemaId: 1, tagN: 1 }],
         agitadores: [{ sistemaId: 1, nome: 'Agitador', aut: 'AUT-01', contactoAtivo: true, modo: 'automatico', agitStart: 2, agitStartRef: 'antes', agitStopMin: 2, agitStopRef: 'depois' }],
         programs: programas, alarms: [], deteccaoConfig: { tempoValvula: 5, tempoSemAgua: 10, tempoEstabilizacao: 60 }, preRegaMin: 3, posRegaMin: 3,
         systemPassword: '1234', sessionMinutes: 120,
