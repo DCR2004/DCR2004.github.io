@@ -4,7 +4,7 @@ O site envia o pedido para uma função. Ela guarda-o na base de dados e avisa p
 
 - `base_dados.sql`: cria a tabela `regadr.contactos`.
 - `index.ts`: a função (Deno).
-- `orcamento.ts`: os dados da instalação num pedido de orçamento. Valida-os e calcula as saídas, as entradas e os autómatos por local. Os módulos usados estão no início do ficheiro, em `MODULOS`.
+- `orcamento.ts`: os dados da instalação num pedido de orçamento. Valida-os e calcula as saídas, as entradas, os autómatos e as fontes por local. O equipamento usado está no início do ficheiro, em `EQUIPAMENTO`.
 - `regadr/contacto.config.js`: o endereço da função. O formulário só aparece no site quando a base de dados responde e o e-mail está configurado.
 
 As senhas ficam sempre nas variáveis da função. Nunca as ponha neste repositório, que é público.
@@ -37,8 +37,9 @@ Projeto `regadr` (`cpicxujftpuyyvmazuno`), na Irlanda, separado do AgroDR. Criad
 
 - **Saídas:** uma por válvula de setor, válvula mestre, bomba, limpeza de filtro, agitador e bomba de ácido, e duas por depósito de adubo.
 - **Entradas digitais:** contactor e seletor de cada bomba, relés de nível, boias dos depósitos de adubo e do ácido, agitador e pressóstatos.
-- **Entradas analógicas:** caudal, pressão, consumo elétrico das bombas, pH e condutividade.
-- **Por local:** um 26244 por cada 8 entradas digitais. As saídas que sobram, e os locais só com válvulas, usam módulos de 8 relés. Um módulo analógico por cada 8 sensores.
+- **Sensores RS485:** caudal, pressão, consumo elétrico das bombas, pH e condutividade. Ligam ao cabo de comunicação e não ocupam entradas, porque o autómato não tem entradas analógicas.
+- **Autómato:** só o Waveshare ESP32-S3-ETH-8DI-8RO, com 8 saídas e 8 entradas. Em cada local contam-se os que chegam para as saídas e para as entradas.
+- **Fontes:** em cada local, uma Mean Well EDR-150-24 (24 V DC) para os autómatos e, se houver válvulas de 24 V, uma Mauser 035-2478 (24 V AC, 2 A). Uma de 2 A aguenta cerca de 7 válvulas abertas ao mesmo tempo, com os consumos de `EQUIPAMENTO.bobina`; acima de 7 válvulas no local, o e-mail avisa.
 - **Local principal:** o primeiro, a casa de rega. Leva a fertirrega, os filtros, os sensores e tudo o que o cliente não pôs noutro local.
 - Quem pede conselho sobre sensores recebe a sugestão de 1 de caudal, 2 de pressão por filtro, 1 medidor por bomba, os relés de nível e, com fertirrega, pH e condutividade.
 - Os pedidos ficam na coluna `instalacao` da tabela.

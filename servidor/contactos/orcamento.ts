@@ -1,12 +1,15 @@
 // RegaDR · dados da instalação num pedido de orçamento: valida o que o cliente escreveu
-// e calcula as saídas, as entradas e os autómatos, por local. Só o responsável vê a conta.
+// e calcula as saídas, as entradas, os autómatos e as fontes, por local. Só o responsável vê a conta.
 
-// ---------- módulos usados (mudar aqui se passar a usar outros) ----------
-export const MODULOS = {
-  misto: { nome: "Waveshare 26244 (8 entradas + 8 saídas)", entradas: 8, saidas: 8 }, // cada saída aciona um relé; cada entrada recebe o contacto por um relé
-  reles: { nome: "Módulo de 8 relés RS485 (7–36 V)", saidas: 8 },
-  analogico: { nome: "Waveshare Analog Input 8CH (8 entradas analógicas)", canais: 8 },
+// ---------- equipamento usado (mudar aqui se passar a usar outro) ----------
+export const EQUIPAMENTO = {
+  automato: { nome: "Waveshare ESP32-S3-ETH-8DI-8RO", entradas: 8, saidas: 8 }, // sem entradas analógicas: os sensores são RS485. A versão "-C" tem CAN em vez de RS485 e não serve
+  fonteDC: { nome: "Mean Well EDR-150-24 (24 V DC, 6,5 A)" }, // uma por local com autómatos ou sensores
+  fonteAC: { nome: "Mauser 035-2478 (24 V AC, 2 A)", amperes: 2 }, // uma por local com válvulas de 24 V
+  bobina: { arranque: 0.45, manutencao: 0.25 }, // amperes por válvula: o valor mais alto das fichas Rain Bird DV e HV. Acertar com a válvula usada
 };
+// válvulas abertas ao mesmo tempo que uma fonte aguenta, com a última ainda a arrancar
+export const ABERTAS = Math.floor((EQUIPAMENTO.fonteAC.amperes - EQUIPAMENTO.bobina.arranque) / EQUIPAMENTO.bobina.manutencao) + 1;
 const MAX = 50, MAX_LOCAIS = 12, MAX_RS485 = 1200; // metros de cabo RS485 (TI, SLLA272)
 
 type Num = number | null;
@@ -90,38 +93,43 @@ export function calcular(i: Instalacao) {
     r[p] += falta; return r;
   };
   const niveis = repartir(s.nivel, false), consumos = repartir(s.consumo, false);
-  const total = { misto: 0, reles: 0, analogico: 0 };
+  const de24 = i.valvulas_tipo !== "impulso" && i.valvulas_tipo !== "outra"; // sem resposta, conta com 24 V, que são as mais comuns
+  const total = { automatos: 0, fonteDC: 0, fonteAC: 0 };
   const locais = ls.map((l, k) => {
     const eu = k === p;
     const sa = vl[k] + bl[k] + (eu ? fert + limpezas + n(i.adubos) * 2 + agitador + acido : 0);
     const en = bl[k] * 2 + niveis[k] + (eu ? fert * 2 + n(i.adubos) * 2 + agitador + acido + s.pressostato : 0);
-    const an = consumos[k] + (eu ? s.caudal + s.pressao + s.ph + s.ce : 0);
-    const misto = Math.ceil(en / MODULOS.misto.entradas), reles = Math.ceil(Math.max(0, sa - misto * MODULOS.misto.saidas) / MODULOS.reles.saidas), analogico = Math.ceil(an / MODULOS.analogico.canais);
-    total.misto += misto; total.reles += reles; total.analogico += analogico;
-    if (l.luz === "nao" && sa + en + an) avisos.push(`${nome(k)}: não tem eletricidade. O autómato e as válvulas precisam de alimentação própria ou de cabo.`);
+    const se = consumos[k] + (eu ? s.caudal + s.pressao + s.ph + s.ce : 0);
+    const a = EQUIPAMENTO.automato, automatos = Math.max(Math.ceil(sa / a.saidas), Math.ceil(en / a.entradas));
+    const v24 = (de24 ? vl[k] : 0) + (eu ? limpezas + n(i.adubos) * 2 : 0);
+    const fonteDC = automatos || se ? 1 : 0, fonteAC = v24 ? 1 : 0;
+    total.automatos += automatos; total.fonteDC += fonteDC; total.fonteAC += fonteAC;
+    if (l.luz === "nao" && fonteDC + fonteAC) avisos.push(`${nome(k)}: não tem eletricidade. As fontes de 24 V precisam de 230 V: é preciso levar cabo até lá ou comandar as válvulas a partir de outro local.`);
+    if (v24 > ABERTAS) avisos.push(`${nome(k)}: tem ${v24} válvulas de 24 V. Uma fonte chega se não abrirem mais de ${ABERTAS} ao mesmo tempo.`);
     if (n(l.distancia) > MAX_RS485) avisos.push(`${nome(k)}: está a ${l.distancia} m. O cabo RS485 vai, no máximo, até cerca de ${MAX_RS485} m.`);
-    return { nome: nome(k), principal: eu, saidas: sa, entradas: en, analogicas: an, modulos: { misto, reles, analogico } };
+    return { nome: nome(k), principal: eu, saidas: sa, entradas: en, sensores: se, automatos, fonteDC, fonteAC, livres: { saidas: automatos * a.saidas - sa, entradas: automatos * a.entradas - en } };
   });
-  const auxiliares = locais.reduce((t, l) => t + Math.min(l.saidas, l.modulos.misto * MODULOS.misto.saidas) + l.entradas, 0);
 
   // ---------- o que convém confirmar ----------
   if (!i.locais.length) avisos.push("Não disse onde ficam as válvulas e as bombas. A conta é para tudo no mesmo local: cada local a mais precisa de, pelo menos, um autómato.");
-  if (i.valvulas_tipo === "impulso") avisos.push("Válvulas de impulso: o RegaDR mantém o relé ligado enquanto o setor rega. Estas válvulas não servem com um relé simples nem com o transformador de 24 V.");
-  if (i.valvulas_tipo === "outra") avisos.push("As válvulas não são de 24 V: o transformador habitual pode não servir.");
+  if (i.valvulas_tipo === "impulso") avisos.push("Válvulas de impulso: o RegaDR mantém o relé ligado enquanto o setor rega. Estas válvulas não servem com um relé simples nem com a fonte de 24 V AC, por isso não contei fonte para elas.");
+  if (i.valvulas_tipo === "outra") avisos.push("As válvulas não são de 24 V: a fonte de 24 V AC não serve e não a contei para elas.");
   if (i.quadro === "nao") avisos.push("Não há quadro com contactores para as bombas: incluir no orçamento.");
   if (n(i.filtros) && s.pressao && s.pressao < n(i.filtros) * 2) avisos.push(`Para ver a obstrução em ${n(i.filtros) === 1 ? "1 filtro" : "cada um dos " + i.filtros + " filtros"} são precisos 2 sensores de pressão por filtro (entrada e saída). Pediu ${s.pressao}.`);
+  if (i.sensores_tem) avisos.push(`O cliente já tem sensores: “${i.sensores_tem}”. Confirme se são RS485 (Modbus RTU). O autómato não tem entradas analógicas, por isso os de 4–20 mA ou 0–10 V não ligam diretamente.`);
   if (i.sensores_outros) avisos.push(`Pediu outro sensor: “${i.sensores_outros}”. Não entrou na conta: o painel só lê pressão, caudal, consumo elétrico, pH e condutividade.`);
   const falta: [boolean, string][] = [[i.origem === null && i.rega === null, "quantas bombas tem"], [i.setores === null, "quantos setores tem"], [i.filtros === null, "se tem filtros"], [!i.bombas_tipo && bombas > 0, "se as bombas são monofásicas ou trifásicas"],
     [!i.bombas_potencia && bombas > 0, "a potência das bombas"], [!i.quadro && bombas > 0, "se já há quadro elétrico"], [!i.valvulas_tipo, "o tipo de válvulas"], [!i.sensores, "se pretende sensores"], [i.locais.some((l) => l.distancia === null), "a distância de algum local"], [i.locais.some((l) => !l.luz), "se há eletricidade em todos os locais"]];
   const faltam = falta.filter((x) => x[0]).map((x) => x[1]);
-  return { saidas, entradas, medidas, sugerido, sensores: s, locais, total, auxiliares, avisos, faltam };
+  return { saidas, entradas, medidas, sugerido, sensores: s, locais, total, avisos, faltam };
 }
 
 // ---------- texto do e-mail ----------
 export type Seccao = { titulo: string; linhas?: [string, string][]; pontos?: string[]; nota?: string };
 export function resumirInstalacao(i: Instalacao): Seccao[] {
   const c = calcular(i), q = (v: Num) => (v === null ? "não indicou" : String(v)), e = (k: string, v: string) => ESCOLHAS[k][v] ?? "não indicou", sn = (v: boolean) => (v ? "sim" : "não");
-  const mods = (m: { misto: number; reles: number; analogico: number }) => (["misto", "reles", "analogico"] as const).filter((k) => m[k]).map((k) => `${m[k]} × ${MODULOS[k].nome}`).join(" + ") || "nenhum";
+  const E = EQUIPAMENTO, vezes = (k: number, nome: string) => (k ? `${k} × ${nome}` : "nenhuma");
+  const material = (l: typeof c.locais[number]) => [l.automatos ? `${pl(l.automatos, "autómato", "autómatos")} (livres: ${pl(l.livres.saidas, "saída", "saídas")} e ${pl(l.livres.entradas, "entrada", "entradas")})` : "", l.fonteDC ? "1 fonte de 24 V DC" : "", l.fonteAC ? "1 fonte de 24 V AC" : ""].filter(Boolean).join(", ") || "nada a instalar";
   const qtd: [string, Num][] = [["Caudal", i.caudal], ["Pressão", i.pressao], ["Nível da água", i.nivel], ["Consumo elétrico das bombas", i.consumo], ["pH", i.ph], ["Condutividade", i.ce], ["Proteção contra pressão alta", i.pressostato]];
   const detalhes: Seccao[] = [
     { titulo: "Água e bombas", linhas: [["Bombas de furo, poço ou rio", q(i.origem)], ["Depósitos de água", q(i.depositos)], ["Bombas de rega", q(i.rega)], ["Tipo de bombas", e("bombas_tipo", i.bombas_tipo)], ["Potência", i.bombas_potencia || "não indicou"], ["Quadro elétrico", e("quadro", i.quadro)]] },
@@ -130,11 +138,11 @@ export function resumirInstalacao(i: Instalacao): Seccao[] {
   ];
   if (i.locais.length) detalhes.push({ titulo: "Locais", linhas: i.locais.map((l, k) => [l.nome || `Local ${k + 1}`, [`bombas: ${q(l.bombas)}`, `válvulas: ${q(l.valvulas)}`, l.distancia === null ? "distância: não indicou" : l.distancia ? `a ${l.distancia} m da casa de rega` : "", ESCOLHAS.luz[l.luz] ?? "eletricidade: não indicou"].filter(Boolean).join(", ")]) });
   const r: Seccao[] = [{
-    titulo: "Para escolher os autómatos",
-    linhas: [["Saídas", `${c.saidas.total} (${c.saidas.texto})`], ["Entradas digitais", `${c.entradas.total} (${c.entradas.texto})`], ["Entradas analógicas", `${c.medidas.total} (${c.medidas.texto})`],
-      ...(c.locais.length > 1 ? c.locais.map((l): [string, string] => [l.nome + (l.principal ? " (principal)" : ""), `${pl(l.saidas, "saída", "saídas")}, ${pl(l.entradas, "entrada digital", "entradas digitais")}, ${pl(l.analogicas, "analógica", "analógicas")}: ${mods(l.modulos)}`]) : []),
-      ["Total de módulos", mods(c.total)], ...(c.total.misto ? [["Relés auxiliares do 26244", `${c.auxiliares} (um por cada saída e entrada usada)`] as [string, string]] : [])],
-    nota: "Estimativa a partir do que o cliente escreveu, sem folga para o futuro. " + (c.sugerido ? "Os sensores são uma sugestão, porque o cliente não os escolheu. " : "") + "Conta com um seletor Ligado/Automático/Desligado por bomba e com sensores de 4–20 mA, ligados no primeiro local, onde também contei a fertirrega e os filtros. Os medidores do consumo elétrico e os relés de nível ficam junto das bombas.",
+    titulo: "Autómatos e fontes",
+    linhas: [["Autómatos", c.total.automatos ? vezes(c.total.automatos, E.automato.nome) : "nenhum"], ["Fontes dos autómatos", vezes(c.total.fonteDC, E.fonteDC.nome)], ["Fontes das válvulas", vezes(c.total.fonteAC, E.fonteAC.nome)],
+      ["Saídas", `${c.saidas.total} (${c.saidas.texto})`], ["Entradas digitais", `${c.entradas.total} (${c.entradas.texto})`], ["Sensores RS485", `${c.medidas.total} (${c.medidas.texto})`],
+      ...c.locais.map((l): [string, string] => [l.nome + (l.principal && c.locais.length > 1 ? " (principal)" : ""), `${pl(l.saidas, "saída", "saídas")}, ${pl(l.entradas, "entrada digital", "entradas digitais")}, ${pl(l.sensores, "sensor RS485", "sensores RS485")}: ${material(l)}`])],
+    nota: "Estimativa a partir do que o cliente escreveu, sem folga para o futuro. " + (c.sugerido ? "Os sensores são uma sugestão, porque o cliente não os escolheu. " : "") + "Conta com um seletor Ligado/Automático/Desligado por bomba e com sensores RS485 (Modbus RTU), que ligam ao cabo de comunicação e não ocupam entradas do autómato. Contei uma fonte de 24 V DC por local e uma de 24 V AC por local com válvulas. Os sensores, a fertirrega e os filtros ficam no primeiro local. Os medidores do consumo elétrico e os relés de nível ficam junto das bombas.",
   }];
   if (c.avisos.length) r.push({ titulo: "A ter em conta", pontos: c.avisos });
   if (c.faltam.length) r.push({ titulo: "Falta perguntar ao cliente", pontos: c.faltam });
