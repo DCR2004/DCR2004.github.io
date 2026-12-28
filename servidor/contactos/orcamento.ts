@@ -73,9 +73,9 @@ export function calcular(i: Instalacao) {
     [n(i.adubos) * 2, "", "boias dos depósitos de adubo"], [agitador, "contactor do agitador", ""], [acido, "boia do ácido", ""], [s.pressostato, "pressóstato", "pressóstatos"]]);
   const medidas = somar([[s.caudal, "caudalímetro", "caudalímetros"], [s.pressao, "sensor de pressão", "sensores de pressão"], [s.consumo, "medidor do consumo elétrico", "medidores do consumo elétrico"], [s.ph, "sonda de pH", "sondas de pH"], [s.ce, "sonda de condutividade", "sondas de condutividade"]]);
 
-  // ---------- por local: o principal é o que tem mais bombas; leva tudo o que o cliente não pôs noutro lado ----------
+  // ---------- por local: o principal é o primeiro, a casa de rega; leva tudo o que o cliente não pôs noutro lado ----------
   const ls = i.locais.length ? i.locais : [{ nome: "Tudo no mesmo local", bombas: null, valvulas: null, distancia: null, luz: "" } as Local];
-  const p = ls.reduce((m, l, k) => (n(l.bombas) > n(ls[m].bombas) ? k : m), 0);
+  const p = 0;
   const nome = (k: number) => ls[k].nome || `Local ${k + 1}`;
   const bl = ls.map((l) => n(l.bombas)), vl = ls.map((l) => n(l.valvulas));
   const difere = (a: number, b: number, que: string) => { if (i.locais.length && ls.some((l) => (que === "bombas" ? l.bombas : l.valvulas) !== null) && a !== b) avisos.push(`As ${que} por local somam ${a}, mas o total indicado é ${b}. Confirme a distribuição.`); };
@@ -134,7 +134,7 @@ export function resumirInstalacao(i: Instalacao): Seccao[] {
     linhas: [["Saídas", `${c.saidas.total} (${c.saidas.texto})`], ["Entradas digitais", `${c.entradas.total} (${c.entradas.texto})`], ["Entradas analógicas", `${c.medidas.total} (${c.medidas.texto})`],
       ...(c.locais.length > 1 ? c.locais.map((l): [string, string] => [l.nome + (l.principal ? " (principal)" : ""), `${pl(l.saidas, "saída", "saídas")}, ${pl(l.entradas, "entrada digital", "entradas digitais")}, ${pl(l.analogicas, "analógica", "analógicas")}: ${mods(l.modulos)}`]) : []),
       ["Total de módulos", mods(c.total)], ...(c.total.misto ? [["Relés auxiliares do 26244", `${c.auxiliares} (um por cada saída e entrada usada)`] as [string, string]] : [])],
-    nota: "Estimativa a partir do que o cliente escreveu, sem folga para o futuro. " + (c.sugerido ? "Os sensores são uma sugestão, porque o cliente não os escolheu. " : "") + "Conta com um seletor Ligado/Automático/Desligado por bomba e com sensores de 4–20 mA, ligados no local principal. Os medidores do consumo elétrico e os relés de nível ficam junto das bombas.",
+    nota: "Estimativa a partir do que o cliente escreveu, sem folga para o futuro. " + (c.sugerido ? "Os sensores são uma sugestão, porque o cliente não os escolheu. " : "") + "Conta com um seletor Ligado/Automático/Desligado por bomba e com sensores de 4–20 mA, ligados no primeiro local, onde também contei a fertirrega e os filtros. Os medidores do consumo elétrico e os relés de nível ficam junto das bombas.",
   }];
   if (c.avisos.length) r.push({ titulo: "A ter em conta", pontos: c.avisos });
   if (c.faltam.length) r.push({ titulo: "Falta perguntar ao cliente", pontos: c.faltam });

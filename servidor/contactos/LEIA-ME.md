@@ -39,7 +39,7 @@ Projeto `regadr` (`cpicxujftpuyyvmazuno`), na Irlanda, separado do AgroDR. Criad
 - **Entradas digitais:** contactor e seletor de cada bomba, relés de nível, boias dos depósitos de adubo e do ácido, agitador e pressóstatos.
 - **Entradas analógicas:** caudal, pressão, consumo elétrico das bombas, pH e condutividade.
 - **Por local:** um 26244 por cada 8 entradas digitais. As saídas que sobram, e os locais só com válvulas, usam módulos de 8 relés. Um módulo analógico por cada 8 sensores.
-- **Local principal:** o que tem mais bombas. Leva tudo o que o cliente não pôs noutro local.
+- **Local principal:** o primeiro, a casa de rega. Leva a fertirrega, os filtros, os sensores e tudo o que o cliente não pôs noutro local.
 - Quem pede conselho sobre sensores recebe a sugestão de 1 de caudal, 2 de pressão por filtro, 1 medidor por bomba, os relés de nível e, com fertirrega, pH e condutividade.
 - Os pedidos ficam na coluna `instalacao` da tabela.
 
