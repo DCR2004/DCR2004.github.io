@@ -3,7 +3,7 @@
 // As senhas vêm de variáveis de ambiente e nunca ficam neste ficheiro. Ver LEIA-ME.md.
 import postgres from "npm:postgres@3.4.5";
 import nodemailer from "npm:nodemailer@6.9.16";
-import { type Instalacao, limparInstalacao, resumirInstalacao, type Seccao } from "./orcamento.ts";
+import { type Instalacao, limparInstalacao, type Material, resumirInstalacao, type Seccao } from "./orcamento.ts";
 
 const env = (k: string, omissao = "") => Deno.env.get(k) ?? omissao;
 const ORIGENS = env("REGADR_ORIGENS", "https://dcr2004.github.io").split(",").map((x) => x.trim());
@@ -40,12 +40,12 @@ async function resumo(req: Request, info?: Deno.ServeHandlerInfo) {
 
 // O e-mail: em texto simples e, com os mesmos dados, em HTML com tabelas.
 const html = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-function escrever(p: Record<string, unknown>) {
+function escrever(p: Record<string, unknown>, material: Material[]) {
   const t = (k: string) => String(p[k] ?? ""), inst = p.instalacao as Instalacao | null;
   const partes: Seccao[] = [{ titulo: "Cliente", linhas: [["Nome", t("nome")], ["E-mail", t("email")], ["Telefone", t("telefone") || "não indicou"], ["Concelho", t("localidade") || "não indicou"]] }];
   if (!inst && t("setores")) partes[0].linhas!.push(["Setores de rega", t("setores")]);
   if (t("mensagem")) partes.push({ titulo: "Mensagem", nota: t("mensagem") });
-  if (inst) partes.push(...resumirInstalacao(inst));
+  if (inst) partes.push(...resumirInstalacao(inst, material));
   const fim = `Pedido n.º ${p.id}. Para responder ao cliente, basta responder a este e-mail.`;
   const text = partes.map((s) => [s.titulo.toUpperCase(), ...(s.linhas ?? []).map(([a, b]) => `${a}: ${b}`), ...(s.pontos ?? []).map((x) => `- ${x}`), ...(s.nota ? [s.nota] : [])].join("\n")).concat(fim).join("\n\n");
   const cel = "padding:7px 14px 7px 0;border-top:1px solid #cfdcdc;vertical-align:top;text-align:left";
@@ -61,6 +61,10 @@ async function avisar() {
   if (!correio) return;
   const ps = await sql`select * from regadr.contactos where estado = 'novo' and avisado_em is null
     and criado_em > now() - interval '7 days' order by id desc limit 5`;
+  // sem a tabela dos preços, o e-mail segue na mesma, sem o custo
+  const material = ps.some((p) => p.instalacao)
+    ? await sql<Material[]>`select nome, loja, por, quantidade, preco, to_char(visto_em, 'YYYY-MM-DD') as visto_em from regadr.material order by ordem, id`.catch((e) => { console.error("material:", (e as Error).message); return []; })
+    : [];
   for (const p of ps) {
     // marca antes de enviar, para dois pedidos ao mesmo tempo não mandarem o mesmo aviso
     const meu = await sql`update regadr.contactos set avisado_em = now() where id = ${p.id} and avisado_em is null returning id`;
@@ -70,7 +74,7 @@ async function avisar() {
         from: { name: "Site RegaDR", address: env("SMTP_DE") || CONTA },
         to: PARA, replyTo: { name: p.nome, address: p.email },
         subject: `RegaDR: ${p.assunto} (${p.nome})`,
-        ...escrever(p),
+        ...escrever(p, material),
       });
       await sql`update regadr.contactos set aviso_erro = null where id = ${p.id}`;
     } catch (e) {

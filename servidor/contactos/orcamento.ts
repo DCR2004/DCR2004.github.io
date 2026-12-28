@@ -126,10 +126,34 @@ export function calcular(i: Instalacao) {
 
 // ---------- texto do e-mail ----------
 export type Seccao = { titulo: string; linhas?: [string, string][]; pontos?: string[]; nota?: string };
-export function resumirInstalacao(i: Instalacao): Seccao[] {
+
+// ---------- custo do material: as linhas vêm da tabela regadr.material ----------
+export type Material = { nome: string; loja: string; por: string; quantidade: number; preco: string | number | null; visto_em: string | null };
+const IVA = 1.23;
+const euros = (centimos: number) => (centimos / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, " ") + " €";
+export function custear(i: Instalacao, material: Material[]) {
+  const c = calcular(i), s = c.sensores;
+  const vezes: Record<string, number> = {
+    instalacao: 1, local: c.total.fonteDC, automato: c.total.automatos, fonte_dc: c.total.fonteDC, fonte_ac: c.total.fonteAC, bomba: n(i.origem) + n(i.rega), valvula: n(i.setores) + n(i.mestres),
+    caudal: s.caudal, pressao: s.pressao, consumo: s.consumo, ph: s.ph, ce: s.ce, nivel: s.nivel, pressostato: s.pressostato,
+  };
+  let total = 0; const linhas: [string, string][] = [], semPreco: string[] = [], datas: string[] = [];
+  for (const m of material) {
+    const q = (vezes[m.por] ?? 0) * m.quantidade; if (!q) continue;
+    if (m.preco === null) { semPreco.push(`${q} × ${m.nome}`); continue; }
+    const um = Math.round(Number(m.preco) * 100); total += um * q; if (m.visto_em) datas.push(m.visto_em);
+    linhas.push([m.nome, `${q} × ${euros(um)} = ${euros(um * q)}${m.loja ? ` (${m.loja})` : ""}`]);
+  }
+  const tem = (k: string) => material.some((m) => m.por === k);
+  const sensores: [string, string, string][] = [["caudal", "caudalímetro", "caudalímetros"], ["pressao", "sensor de pressão", "sensores de pressão"], ["consumo", "medidor do consumo elétrico", "medidores do consumo elétrico"], ["ph", "sonda de pH", "sondas de pH"], ["ce", "sonda de condutividade", "sondas de condutividade"], ["nivel", "relé de nível", "relés de nível"], ["pressostato", "pressóstato", "pressóstatos"]];
+  for (const [k, um, varios] of sensores) if (vezes[k] && !tem(k)) semPreco.push(pl(vezes[k], um, varios));
+  return { total, semIva: Math.round(total / IVA), linhas, semPreco, datas: [...new Set(datas.sort())] };
+}
+
+export function resumirInstalacao(i: Instalacao, material: Material[] = []): Seccao[] {
   const c = calcular(i), q = (v: Num) => (v === null ? "não indicou" : String(v)), e = (k: string, v: string) => ESCOLHAS[k][v] ?? "não indicou", sn = (v: boolean) => (v ? "sim" : "não");
   const E = EQUIPAMENTO, vezes = (k: number, nome: string) => (k ? `${k} × ${nome}` : "nenhuma");
-  const material = (l: typeof c.locais[number]) => [l.automatos ? `${pl(l.automatos, "autómato", "autómatos")} (livres: ${pl(l.livres.saidas, "saída", "saídas")} e ${pl(l.livres.entradas, "entrada", "entradas")})` : "", l.fonteDC ? "1 fonte de 24 V DC" : "", l.fonteAC ? "1 fonte de 24 V AC" : ""].filter(Boolean).join(", ") || "nada a instalar";
+  const aInstalar = (l: typeof c.locais[number]) => [l.automatos ? `${pl(l.automatos, "autómato", "autómatos")} (livres: ${pl(l.livres.saidas, "saída", "saídas")} e ${pl(l.livres.entradas, "entrada", "entradas")})` : "", l.fonteDC ? "1 fonte de 24 V DC" : "", l.fonteAC ? "1 fonte de 24 V AC" : ""].filter(Boolean).join(", ") || "nada a instalar";
   const qtd: [string, Num][] = [["Caudal", i.caudal], ["Pressão", i.pressao], ["Nível da água", i.nivel], ["Consumo elétrico das bombas", i.consumo], ["pH", i.ph], ["Condutividade", i.ce], ["Proteção contra pressão alta", i.pressostato]];
   const detalhes: Seccao[] = [
     { titulo: "Água e bombas", linhas: [["Bombas de furo, poço ou rio", q(i.origem)], ["Depósitos de água", q(i.depositos)], ["Bombas de rega", q(i.rega)], ["Tipo de bombas", e("bombas_tipo", i.bombas_tipo)], ["Potência", i.bombas_potencia || "não indicou"], ["Quadro elétrico", e("quadro", i.quadro)]] },
@@ -141,9 +165,16 @@ export function resumirInstalacao(i: Instalacao): Seccao[] {
     titulo: "Autómatos e fontes",
     linhas: [["Autómatos", c.total.automatos ? vezes(c.total.automatos, E.automato.nome) : "nenhum"], ["Fontes dos autómatos", vezes(c.total.fonteDC, E.fonteDC.nome)], ["Fontes das válvulas", vezes(c.total.fonteAC, E.fonteAC.nome)],
       ["Saídas", `${c.saidas.total} (${c.saidas.texto})`], ["Entradas digitais", `${c.entradas.total} (${c.entradas.texto})`], ["Sensores RS485", `${c.medidas.total} (${c.medidas.texto})`],
-      ...c.locais.map((l): [string, string] => [l.nome + (l.principal && c.locais.length > 1 ? " (principal)" : ""), `${pl(l.saidas, "saída", "saídas")}, ${pl(l.entradas, "entrada digital", "entradas digitais")}, ${pl(l.sensores, "sensor RS485", "sensores RS485")}: ${material(l)}`])],
+      ...c.locais.map((l): [string, string] => [l.nome + (l.principal && c.locais.length > 1 ? " (principal)" : ""), `${pl(l.saidas, "saída", "saídas")}, ${pl(l.entradas, "entrada digital", "entradas digitais")}, ${pl(l.sensores, "sensor RS485", "sensores RS485")}: ${aInstalar(l)}`])],
     nota: "Estimativa a partir do que o cliente escreveu, sem folga para o futuro. " + (c.sugerido ? "Os sensores são uma sugestão, porque o cliente não os escolheu. " : "") + "Conta com um seletor Ligado/Automático/Desligado por bomba e com sensores RS485 (Modbus RTU), que ligam ao cabo de comunicação e não ocupam entradas do autómato. Contei uma fonte de 24 V DC por local e uma de 24 V AC por local com válvulas. Os sensores, a fertirrega e os filtros ficam no primeiro local. Os medidores do consumo elétrico e os relés de nível ficam junto das bombas.",
   }];
+  const k = custear(i, material), dia = (d: string) => d.split("-").reverse().join("/");
+  const visto = !k.datas.length ? "" : k.datas.length === 1 ? `, vistos em ${dia(k.datas[0])}` : `, vistos entre ${dia(k.datas[0])} e ${dia(k.datas.at(-1)!)}`;
+  if (k.linhas.length) r.push({
+    titulo: "Custo do material",
+    linhas: [...k.linhas, ["Total com IVA", euros(k.total)], ["Total sem IVA", euros(k.semIva)], ...(k.semPreco.length ? [["Ainda sem preço", k.semPreco.join(", ")] as [string, string]] : [])],
+    nota: `Preços de custo por unidade, com IVA${visto}. Confirme-os antes de responder ao cliente. Só conta o que está na tabela de material: cabo, quadro, contactores, montagem e portes são à parte.`,
+  });
   if (c.avisos.length) r.push({ titulo: "A ter em conta", pontos: c.avisos });
   if (c.faltam.length) r.push({ titulo: "Falta perguntar ao cliente", pontos: c.faltam });
   return [...r, ...detalhes]; // primeiro a conclusão, depois o que o cliente escreveu

@@ -44,6 +44,14 @@ Projeto `regadr` (`cpicxujftpuyyvmazuno`), na Irlanda, separado do AgroDR. Criad
 - Quem pede conselho sobre sensores recebe a sugestão de 1 de caudal, 2 de pressão por filtro, 1 medidor por bomba, os relés de nível e, com fertirrega, pH e condutividade.
 - Os pedidos ficam na coluna `instalacao` da tabela.
 
+## Preços do material
+
+O custo do material só aparece no e-mail do responsável. Os produtos e os preços estão na tabela `material` do esquema `regadr`, e **não neste repositório, que é público**. Sem linhas na tabela, o e-mail segue sem o custo.
+
+- **Mudar um preço:** Table Editor, esquema `regadr`, tabela `material`, coluna `preco` (com IVA). Atualize também `visto_em`. Não é preciso publicar nada.
+- **Juntar um produto:** uma linha nova. `por` diz quando conta: `instalacao`, `local`, `automato`, `fonte_dc`, `fonte_ac`, `bomba`, `valvula`, `caudal`, `pressao`, `consumo`, `ph`, `ce`, `nivel` ou `pressostato`. `quantidade` é quantos por cada um.
+- **Sem preço:** com `preco` vazio, o produto aparece em "Ainda sem preço". Os sensores pedidos que não estão na tabela também.
+
 ## Mais tarde: num servidor próprio
 
 É preciso PostgreSQL 13 ou mais recente, Deno 2 e um domínio com HTTPS.
@@ -66,4 +74,4 @@ Projeto `regadr` (`cpicxujftpuyyvmazuno`), na Irlanda, separado do AgroDR. Criad
    ```
 4. Mudar o endereço em `regadr/contacto.config.js` e, em `regadr/privacidade.html`, onde os dados ficam guardados.
 
-O utilizador da base de dados tem de ser o dono da tabela, porque ela está fechada a todos os outros.
+O utilizador da base de dados tem de ser o dono das tabelas, porque elas estão fechadas a todos os outros. A cópia leva também a tabela `material`, com os preços.
