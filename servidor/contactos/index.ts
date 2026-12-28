@@ -3,6 +3,7 @@
 // As senhas vêm de variáveis de ambiente e nunca ficam neste ficheiro. Ver LEIA-ME.md.
 import postgres from "npm:postgres@3.4.5";
 import nodemailer from "npm:nodemailer@6.9.16";
+import { type Instalacao, limparInstalacao, resumirInstalacao, type Seccao } from "./orcamento.ts";
 
 const env = (k: string, omissao = "") => Deno.env.get(k) ?? omissao;
 const ORIGENS = env("REGADR_ORIGENS", "https://dcr2004.github.io").split(",").map((x) => x.trim());
@@ -37,6 +38,24 @@ async function resumo(req: Request, info?: Deno.ServeHandlerInfo) {
   return [...new Uint8Array(b)].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+// O e-mail: em texto simples e, com os mesmos dados, em HTML com tabelas.
+const html = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function escrever(p: Record<string, unknown>) {
+  const t = (k: string) => String(p[k] ?? ""), inst = p.instalacao as Instalacao | null;
+  const partes: Seccao[] = [{ titulo: "Cliente", linhas: [["Nome", t("nome")], ["E-mail", t("email")], ["Telefone", t("telefone") || "não indicou"], ["Concelho", t("localidade") || "não indicou"]] }];
+  if (!inst && t("setores")) partes[0].linhas!.push(["Setores de rega", t("setores")]);
+  if (t("mensagem")) partes.push({ titulo: "Mensagem", nota: t("mensagem") });
+  if (inst) partes.push(...resumirInstalacao(inst));
+  const fim = `Pedido n.º ${p.id}. Para responder ao cliente, basta responder a este e-mail.`;
+  const text = partes.map((s) => [s.titulo.toUpperCase(), ...(s.linhas ?? []).map(([a, b]) => `${a}: ${b}`), ...(s.pontos ?? []).map((x) => `- ${x}`), ...(s.nota ? [s.nota] : [])].join("\n")).concat(fim).join("\n\n");
+  const cel = "padding:7px 14px 7px 0;border-top:1px solid #cfdcdc;vertical-align:top;text-align:left";
+  const corpo = partes.map((s) => `<h2 style="font-size:18px;margin:28px 0 6px">${html(s.titulo)}</h2>` +
+    (s.linhas?.length ? `<table style="border-collapse:collapse;width:100%">${s.linhas.map(([a, b]) => `<tr><th style="${cel};width:34%;font-weight:600">${html(a)}</th><td style="${cel}">${html(b)}</td></tr>`).join("")}</table>` : "") +
+    (s.pontos?.length ? `<ul style="margin:6px 0;padding-left:20px">${s.pontos.map((x) => `<li style="margin:5px 0">${html(x)}</li>`).join("")}</ul>` : "") +
+    (s.nota ? `<p style="margin:8px 0;white-space:pre-line">${html(s.nota)}</p>` : "")).join("");
+  return { text, html: `<!DOCTYPE html><html lang="pt"><body style="font:16px/1.5 Arial,sans-serif;margin:0;padding:16px"><div style="max-width:720px">${corpo}<p style="margin-top:28px">${html(fim)}</p></div></body></html>` };
+}
+
 // Envia os avisos por enviar (o de agora e os que tenham falhado nos últimos 7 dias).
 async function avisar() {
   if (!correio) return;
@@ -51,9 +70,7 @@ async function avisar() {
         from: { name: "Site RegaDR", address: env("SMTP_DE") || CONTA },
         to: PARA, replyTo: { name: p.nome, address: p.email },
         subject: `RegaDR: ${p.assunto} (${p.nome})`,
-        text: [`Assunto: ${p.assunto}`, `Nome: ${p.nome}`, `E-mail: ${p.email}`, `Telefone: ${p.telefone || "-"}`,
-          `Concelho: ${p.localidade || "-"}`, `Setores de rega: ${p.setores || "-"}`, "", p.mensagem, "",
-          `Pedido n.º ${p.id}. Para responder ao cliente, basta responder a este e-mail.`].join("\n"),
+        ...escrever(p),
       });
       await sql`update regadr.contactos set aviso_erro = null where id = ${p.id}`;
     } catch (e) {
@@ -94,7 +111,11 @@ export async function tratar(req: Request, info?: Deno.ServeHandlerInfo): Promis
   const v = Object.fromEntries(Object.keys(LIMITES).map((k) => [k, linha(d[k], k)]));
   if (!v.nome) return sair(400, { ok: false, erro: "Falta o nome." });
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(v.email)) return sair(400, { ok: false, erro: "O e-mail não está completo." });
-  if (v.mensagem.length < 10) return sair(400, { ok: false, erro: "Escreva uma mensagem um pouco maior." });
+  // no pedido de orçamento, os dados da instalação chegam: a mensagem é opcional
+  const inst = v.assunto === "Orçamento" ? limparInstalacao(d.instalacao) : null;
+  if (inst && !inst.setores) return sair(400, { ok: false, erro: "Diga quantos setores de rega tem ou quer ter." });
+  if (inst) v.setores = String(inst.setores);
+  if (!inst && v.mensagem.length < 10) return sair(400, { ok: false, erro: "Escreva uma mensagem um pouco maior." });
 
   try {
     const quem = await resumo(req, info);
@@ -102,8 +123,8 @@ export async function tratar(req: Request, info?: Deno.ServeHandlerInfo): Promis
       from regadr.contactos where criado_em > now() - interval '1 hour'`;
     if (n.meus >= 5 || n.todos >= 60) return sair(429, { ok: false, erro: "Recebemos muitos pedidos seguidos. Tente de novo daqui a uma hora." });
     const suspeito = (v.mensagem.match(/https?:\/\//gi) ?? []).length > 3;
-    await sql`insert into regadr.contactos (estado, assunto, nome, email, telefone, localidade, setores, mensagem, origem)
-      values (${suspeito ? "suspeito" : "novo"}, ${v.assunto || "Informações"}, ${v.nome}, ${v.email}, ${v.telefone}, ${v.localidade}, ${v.setores}, ${v.mensagem}, ${quem})`;
+    await sql`insert into regadr.contactos (estado, assunto, nome, email, telefone, localidade, setores, mensagem, instalacao, origem)
+      values (${suspeito ? "suspeito" : "novo"}, ${v.assunto || "Informações"}, ${v.nome}, ${v.email}, ${v.telefone}, ${v.localidade}, ${v.setores}, ${v.mensagem}, ${inst ? sql.json(inst as unknown as postgres.JSONValue) : null}, ${quem})`;
     // limpeza: resumos de rede com mais de 1 dia e pedidos fora do prazo
     await sql`update regadr.contactos set origem = null where origem is not null and criado_em < now() - interval '1 day'`;
     await sql`delete from regadr.contactos where criado_em < now() - make_interval(months => ${MESES})`;

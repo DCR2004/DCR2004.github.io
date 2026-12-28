@@ -18,6 +18,11 @@ create table if not exists regadr.contactos (
   avisado_em  timestamptz,     -- quando o aviso por e-mail saiu
   aviso_erro  text
 );
+-- Dados da instalação, nos pedidos de orçamento (28/12/2026). Com eles, a mensagem é opcional.
+alter table regadr.contactos add column if not exists instalacao jsonb;
+alter table regadr.contactos drop constraint if exists contactos_mensagem_check;
+alter table regadr.contactos add constraint contactos_mensagem_check
+  check (length(mensagem) <= 4000 and (length(mensagem) >= 1 or instalacao is not null));
 create index if not exists contactos_criado on regadr.contactos (criado_em desc);
 
 -- Fechado a quem usa o site: só a função (com a ligação direta à base de dados) lê e escreve.

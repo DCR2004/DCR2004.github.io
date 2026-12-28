@@ -111,7 +111,7 @@ form>*{grid-column:1/-1}.campo.meio{grid-column:auto}
 .erro{color:var(--verm);font-size:15.5px;margin-top:5px}.erro:empty{display:none}
 .nota{font-size:15.5px;color:var(--tinta-2)}
 form button{justify-self:start}form button:disabled{opacity:.6;cursor:wait}
-#c-aviso{font-weight:600}#c-aviso:empty{display:none}#c-aviso.bom{color:var(--verde)}#c-aviso.mau{color:var(--verm)}
+#c-aviso,#c-plano{font-weight:600}#c-plano{color:var(--verde)}#c-aviso:empty{display:none}#c-aviso.bom{color:var(--verde)}#c-aviso.mau{color:var(--verm)}
 .armadilha{position:absolute;left:-9999px}
 .privacidade h2{font-size:24px;margin:36px 0 8px}.privacidade p{margin-top:10px}
 footer a{color:inherit}
@@ -181,3 +181,18 @@ legend{font:700 23px/1.3 var(--tit);margin-bottom:6px}
 @media print{.topo,footer,.saltar,.resumo .botoes,.preparar{display:none!important}body{background:#fff}.plano{grid-template-columns:1fr 1fr;gap:24px}.resumo{position:static;border:1px solid #999}}
 .topo nav a[aria-current]{color:var(--agua);font-weight:600}
 .resumo dt small{display:block;margin-top:2px;line-height:1.4}.resumo dl div{gap:20px}
+
+.quanto{display:grid;grid-template-columns:1fr 92px;gap:0 16px;align-items:center;min-height:66px;padding:8px 0;border-top:1px solid var(--linha)}
+.quanto label{font-weight:600;align-self:end}.quanto:not(:has(small)) label{grid-row:1/3;align-self:center}
+.quanto small{grid-column:1;align-self:start}.quanto input{grid-column:2;grid-row:1/3;width:92px;min-height:50px;padding:8px;border:1px solid var(--tinta-2);border-radius:8px;background:var(--folha);font:500 20px/1 var(--mono);text-align:center}
+.quanto .erro{grid-column:1/-1;grid-row:3;padding-bottom:6px}.quanto [aria-invalid=true]{border:2px solid var(--verm)}
+.contacto small{display:block;color:var(--tinta-2);font-size:15px;line-height:1.4}
+.contacto .campo small{margin-top:6px}
+#c-instalacao fieldset{margin:14px 0 30px}#c-instalacao fieldset:last-child{margin-bottom:6px}
+#c-instalacao fieldset>.campo,#c-quais>.campo{padding:12px 0;border-top:1px solid var(--linha)}
+.contacto .sim{min-height:56px}
+.local{border:1px solid var(--linha);border-radius:12px;padding:16px 18px;margin:14px 0;background:var(--folha)}
+.local>.campo{margin-bottom:12px}.local .quanto+.campo{padding-top:12px;border-top:1px solid var(--linha)}
+.local input,.local select{background:var(--papel)}
+.tirar{min-height:44px;padding:0;border:0;background:none;color:var(--verm);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (min-width:981px){.contacto .texto{position:sticky;top:110px;align-self:start}}

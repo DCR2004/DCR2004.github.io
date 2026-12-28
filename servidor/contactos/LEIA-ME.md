@@ -4,6 +4,7 @@ O site envia o pedido para uma função. Ela guarda-o na base de dados e avisa p
 
 - `base_dados.sql`: cria a tabela `regadr.contactos`.
 - `index.ts`: a função (Deno).
+- `orcamento.ts`: os dados da instalação num pedido de orçamento. Valida-os e calcula as saídas, as entradas e os autómatos por local. Os módulos usados estão no início do ficheiro, em `MODULOS`.
 - `regadr/contacto.config.js`: o endereço da função. O formulário só aparece no site quando a base de dados responde e o e-mail está configurado.
 
 As senhas ficam sempre nas variáveis da função. Nunca as ponha neste repositório, que é público.
@@ -29,8 +30,18 @@ Projeto `regadr` (`cpicxujftpuyyvmazuno`), na Irlanda, separado do AgroDR. Criad
 
 - **Pôr ou mudar o e-mail:** Edge Functions, Secrets, `SMTP_UTILIZADOR` e `SMTP_SENHA`.
 - **Ver os pedidos:** Table Editor, esquema `regadr`, tabela `contactos`. Se um e-mail falhar, o pedido fica guardado, o motivo aparece em `aviso_erro` e o aviso é repetido quando chegar o pedido seguinte.
-- **Mudar a função:** colar o `index.ts` novo em Edge Functions, `regadr-contacto`, e publicar.
+- **Mudar a função:** pôr o `index.ts` e o `orcamento.ts` novos em Edge Functions, `regadr-contacto`, e publicar.
 - **Pausa:** no plano gratuito, o Supabase pausa um projeto com pouca atividade durante 7 dias e avisa antes por e-mail. As visitas ao site geram alguma atividade, porque cada uma pergunta se o formulário está a funcionar. Em pausa, o formulário fica escondido e os dados mantêm-se. Para retomar: abrir o projeto e carregar em "Resume project".
+
+## A conta dos autómatos (só no e-mail do responsável)
+
+- **Saídas:** uma por válvula de setor, válvula mestre, bomba, limpeza de filtro, agitador e bomba de ácido, e duas por depósito de adubo.
+- **Entradas digitais:** contactor e seletor de cada bomba, relés de nível, boias dos depósitos de adubo e do ácido, agitador e pressóstatos.
+- **Entradas analógicas:** caudal, pressão, consumo elétrico das bombas, pH e condutividade.
+- **Por local:** um 26244 por cada 8 entradas digitais. As saídas que sobram, e os locais só com válvulas, usam módulos de 8 relés. Um módulo analógico por cada 8 sensores.
+- **Local principal:** o que tem mais bombas. Leva tudo o que o cliente não pôs noutro local.
+- Quem pede conselho sobre sensores recebe a sugestão de 1 de caudal, 2 de pressão por filtro, 1 medidor por bomba, os relés de nível e, com fertirrega, pH e condutividade.
+- Os pedidos ficam na coluna `instalacao` da tabela.
 
 ## Mais tarde: num servidor próprio
 

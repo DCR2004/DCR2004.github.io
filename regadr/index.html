@@ -136,15 +136,66 @@
 </div></section>
 
 <section class="contacto" id="contacto" data-contacto hidden><div class="larg duas">
-  <div class="texto"><h2>Peça informações ou um orçamento</h2><p>Diga-nos como é a sua instalação: de onde vem a água, quantos setores tem e se faz fertirrega. Quanto mais souber, mais certo é o orçamento.</p></div>
+  <div class="texto"><h2>Peça informações ou um orçamento</h2>
+    <div data-so="orcamento"><p>Diga-nos como é a sua instalação, ou como quer que seja. É com estes dados que escolhemos o equipamento certo e lhe damos um preço.</p>
+      <p>Preencha o que souber e deixe o resto em branco. Só o nome, o e-mail e o número de setores são obrigatórios.</p>
+      <p>Tem dúvidas sobre o que pôr? <a href="planear.html">Planeie primeiro a sua instalação</a>: os números passam para este pedido.</p></div>
+    <p data-so="outro" hidden>Escreva a sua pergunta. Respondemos para o seu e-mail.</p>
+  </div>
   <form id="form-contacto">
     <div class="campo"><label for="c-assunto">O que pretende</label><select id="c-assunto" name="assunto"><option>Orçamento</option><option>Informações</option><option>Outro assunto</option></select></div>
     <div class="campo"><label for="c-nome">Nome</label><input type="text" id="c-nome" name="nome" autocomplete="name" maxlength="120" required aria-describedby="c-nome-erro"><p class="erro" id="c-nome-erro"></p></div>
     <div class="campo"><label for="c-email">E-mail</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="c-email-erro"><p class="erro" id="c-email-erro"></p></div>
     <div class="campo meio"><label for="c-telefone">Telefone (opcional)</label><input id="c-telefone" name="telefone" type="tel" autocomplete="tel" maxlength="30"></div>
     <div class="campo meio"><label for="c-localidade">Concelho (opcional)</label><input type="text" id="c-localidade" name="localidade" autocomplete="address-level2" maxlength="120"></div>
-    <div class="campo"><label for="c-setores">Número de setores de rega (opcional)</label><input type="text" id="c-setores" name="setores" inputmode="numeric" maxlength="4"></div>
-    <div class="campo"><label for="c-mensagem">Mensagem</label><textarea id="c-mensagem" name="mensagem" rows="5" maxlength="4000" required aria-describedby="c-mensagem-erro"></textarea><p class="erro" id="c-mensagem-erro"></p></div>
+    <div id="c-instalacao" data-so="orcamento">
+      <p id="c-plano" class="bom" hidden>Os números do seu plano já estão neste pedido. Confirme-os e complete o que falta.</p>
+      <fieldset><legend>Rega</legend>
+        <div class="quanto"><label for="c-setores">Setores de rega</label><small id="c-setores-ajuda">Cada zona que abre com a sua válvula. Pode ser aproximado.</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-setores" name="setores" aria-describedby="c-setores-ajuda c-setores-erro"><p class="erro" id="c-setores-erro"></p></div>
+        <div class="quanto"><label for="c-mestres">Válvulas mestre</label><small id="c-mestres-ajuda">As que alimentam vários setores</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-mestres" name="mestres" aria-describedby="c-mestres-ajuda"></div>
+        <div class="quanto"><label for="c-filtros">Filtros</label><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-filtros" name="filtros"></div>
+        <label class="sim"><input type="checkbox" name="limpeza"> Limpar os filtros automaticamente</label>
+        <div class="campo"><label for="c-valvulas_tipo">Válvulas dos setores</label><select id="c-valvulas_tipo" name="valvulas_tipo"><option value="">Não sei</option><option value="ac24">24 V, ligadas à corrente (as mais comuns)</option><option value="impulso">9 ou 12 V, com programador a pilhas</option><option value="outra">Outra tensão</option><option value="nenhuma">Ainda não tenho válvulas</option></select></div>
+        <div class="campo"><label for="c-programador">Programador que usa agora (opcional)</label><input type="text" id="c-programador" name="programador" maxlength="120" aria-describedby="c-programador-ajuda"><small id="c-programador-ajuda">Marca e modelo, se souber</small></div>
+      </fieldset>
+      <fieldset><legend>Água e bombas</legend>
+        <div class="quanto"><label for="c-origem">Bombas de furo, poço ou rio</label><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-origem" name="origem"></div>
+        <div class="quanto"><label for="c-depositos">Depósitos de água</label><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-depositos" name="depositos"></div>
+        <div class="quanto"><label for="c-rega">Bombas de rega</label><small id="c-rega-ajuda">As que tiram água do depósito para a rega</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-rega" name="rega" aria-describedby="c-rega-ajuda"></div>
+        <div class="campo"><label for="c-bombas_tipo">As bombas são</label><select id="c-bombas_tipo" name="bombas_tipo"><option value="">Não sei</option><option value="mono">Monofásicas (230 V)</option><option value="tri">Trifásicas (400 V)</option><option value="ambas">Há dos dois tipos</option></select></div>
+        <div class="campo"><label for="c-bombas_potencia">Potência de cada bomba (opcional)</label><input type="text" id="c-bombas_potencia" name="bombas_potencia" maxlength="160" aria-describedby="c-bombas_potencia-ajuda"><small id="c-bombas_potencia-ajuda">Por exemplo: furo 4 kW, rega 5,5 kW. Vem na chapa do motor.</small></div>
+        <div class="campo"><label for="c-quadro">Quadro elétrico das bombas</label><select id="c-quadro" name="quadro"><option value="">Não sei</option><option value="sim">Já existe</option><option value="nao">Ainda não existe</option></select></div>
+      </fieldset>
+      <fieldset><legend>Fertirrega</legend>
+        <div class="quanto"><label for="c-adubos">Depósitos de adubo</label><small id="c-adubos-ajuda">Deixe em branco se não aduba pela rega</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-adubos" name="adubos" aria-describedby="c-adubos-ajuda"></div>
+        <label class="sim"><input type="checkbox" name="agitador"> Agitador nos depósitos de adubo</label>
+        <label class="sim"><input type="checkbox" name="acido"> Corrigir o pH da água com ácido</label>
+      </fieldset>
+      <fieldset id="c-sensores"><legend>Sensores</legend>
+        <div class="opcoes" role="radiogroup" aria-label="Pretende sensores?">
+          <label class="sim"><input type="radio" name="sensores" value="aconselhar" checked> Quero que me aconselhem</label>
+          <label class="sim"><input type="radio" name="sensores" value="sim"> Sim, digo quais e quantos</label>
+          <label class="sim"><input type="radio" name="sensores" value="nao"> Não quero sensores</label>
+        </div>
+        <div id="c-quais" hidden>
+          <div class="quanto"><label for="c-caudal">Caudal</label><small id="c-caudal-ajuda">Mede a água gasta e avisa de fugas</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-caudal" name="caudal" aria-describedby="c-caudal-ajuda"></div>
+          <div class="quanto"><label for="c-pressao">Pressão</label><small id="c-pressao-ajuda">Avisa de roturas e de filtros obstruídos. São dois por filtro: um antes e outro depois.</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-pressao" name="pressao" aria-describedby="c-pressao-ajuda"></div>
+          <div class="quanto"><label for="c-nivel">Nível da água</label><small id="c-nivel-ajuda">Um por furo, poço ou depósito, para a bomba nunca trabalhar sem água</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-nivel" name="nivel" aria-describedby="c-nivel-ajuda"></div>
+          <div class="quanto"><label for="c-consumo">Consumo elétrico da bomba</label><small id="c-consumo-ajuda">Um por bomba, para saber se está mesmo a puxar água</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-consumo" name="consumo" aria-describedby="c-consumo-ajuda"></div>
+          <div class="quanto"><label for="c-ph">pH da água</label><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-ph" name="ph"></div>
+          <div class="quanto"><label for="c-ce">Condutividade da água</label><small id="c-ce-ajuda">Mostra se a água leva adubo a mais ou a menos</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-ce" name="ce" aria-describedby="c-ce-ajuda"></div>
+          <div class="quanto"><label for="c-pressostato">Proteção contra pressão alta</label><small id="c-pressostato-ajuda">Para logo as bombas se a pressão subir demais</small><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="c-pressostato" name="pressostato" aria-describedby="c-pressostato-ajuda"></div>
+          <div class="campo"><label for="c-sensores_outros">Outro sensor (opcional)</label><input type="text" id="c-sensores_outros" name="sensores_outros" maxlength="200"></div>
+        </div>
+        <div class="campo"><label for="c-sensores_tem">Sensores que já tem (opcional)</label><input type="text" id="c-sensores_tem" name="sensores_tem" maxlength="300" aria-describedby="c-sensores_tem-ajuda"><small id="c-sensores_tem-ajuda">Quais são, marca e modelo, se souber</small></div>
+      </fieldset>
+      <fieldset><legend>Onde ficam as bombas e as válvulas</legend>
+        <p class="nota">Cada local precisa do seu próprio equipamento. Junte um por cada sítio com bombas ou válvulas: a casa de rega, uma caixa de válvulas, um furo afastado.</p>
+        <div id="c-locais"></div>
+        <button type="button" class="bt" id="c-mais-local">Juntar outro local</button>
+      </fieldset>
+    </div>
+    <div class="campo"><label for="c-mensagem" id="c-mensagem-rot">Mais alguma coisa? (opcional)</label><textarea id="c-mensagem" name="mensagem" rows="5" maxlength="4000" aria-describedby="c-mensagem-erro"></textarea><p class="erro" id="c-mensagem-erro"></p></div>
     <div class="armadilha" aria-hidden="true"><label>Não preencha <input type="text" name="pagina" tabindex="-1" autocomplete="off"></label></div>
     <p class="nota">Usamos estes dados só para responder ao seu pedido. <a href="privacidade.html">Como tratamos os seus dados</a>.</p>
     <button type="submit" class="bt cheio">Enviar pedido</button>

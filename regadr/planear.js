@@ -1,7 +1,7 @@
 /* Estimativa do que o RegaDR comanda, recebe e mede numa instalação */
 (function () {
   'use strict';
-  var f = document.getElementById('plano'), v = {}, $ = function (i) { return document.getElementById(i); }, texto = '';
+  var f = document.getElementById('plano'), v = {}, $ = function (i) { return document.getElementById(i); }, texto = '', dados = {};
   var pl = function (n, um, varios) { return n + ' ' + (n === 1 ? um : varios); };
   f.addEventListener('submit', function (e) { e.preventDefault(); });
   f.querySelectorAll('.num').forEach(function (d) {
@@ -47,6 +47,9 @@
     lista('r-ganha', g); lista('r-falta', n); $('r-falta-caixa').hidden = !n.length;
     var sim = []; [['limpeza', 'limpeza automática dos filtros'], ['agitador', 'agitador'], ['ph', 'medição de pH e condutividade'], ['acido', 'correção do pH com ácido'], ['caudal', 'medição do caudal'], ['pressao', 'medição da pressão'], ['consumo', 'consumo elétrico das bombas'], ['pressostato', 'proteção contra pressão alta'], ['seletor', 'seletor no quadro']].forEach(function (x) { if (s[x[0]]) sim.push(x[1]); });
     texto = ['A minha instalação (RegaDR)', 'Bombas de furo, poço ou rio: ' + v.origem, 'Depósitos de água: ' + v.depositos, 'Bombas de rega: ' + v.rega, 'Setores de rega: ' + v.setores, 'Válvulas mestre: ' + v.mestres, 'Filtros: ' + v.filtros, 'Depósitos de adubo: ' + v.adubos, 'Com: ' + (sim.join(', ') || 'só o essencial'), 'Estimativa: ' + saidas + ' equipamentos a ligar e desligar, ' + contactos + ' sinais a receber, ' + medidas + ' valores a medir'].join('\n');
+    /* o que passa para o pedido de orçamento */
+    dados = { origem: v.origem, depositos: v.depositos, rega: v.rega, setores: v.setores, mestres: v.mestres, filtros: v.filtros, adubos: v.adubos, limpeza: s.limpeza, agitador: s.agitador, acido: s.acido,
+      caudal: s.caudal ? 1 : 0, pressao: s.pressao ? Math.max(1, v.filtros * 2) : 0, nivel: v.origem + v.depositos, consumo: s.consumo ? bombas : 0, ph: s.ph ? 1 : 0, ce: s.ph ? 1 : 0, pressostato: s.pressostato ? 1 : 0 };
     $('r-aviso').textContent = '';
   }
   $('copiar').onclick = async function () {
@@ -55,6 +58,6 @@
     $('r-aviso').textContent = 'Resumo copiado. Pode colá-lo num e-mail ou numa mensagem.';
   };
   $('imprimir').onclick = function () { print(); };
-  $('usar').onclick = function () { try { sessionStorage.setItem('regadr-plano', JSON.stringify({ t: texto, s: v.setores })); } catch (e) {} };
+  $('usar').onclick = function () { try { sessionStorage.setItem('regadr-plano', JSON.stringify({ d: dados })); } catch (e) {} };
   calcular();
 })();
