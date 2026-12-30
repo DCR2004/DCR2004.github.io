@@ -58,22 +58,25 @@ const pl = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : var
 const somar = (ps: [number, string, string][]) => ({ total: ps.reduce((t, p) => t + p[0], 0), texto: ps.filter((p) => p[0]).map((p) => pl(...p)).join(", ") || "nenhuma" });
 
 export function calcular(i: Instalacao) {
-  const bombas = n(i.origem) + n(i.rega), valvulas = n(i.setores) + n(i.mestres), fert = n(i.adubos) > 0 ? 1 : 0, avisos: string[] = [];
+  const bombas = n(i.origem) + n(i.rega), depositos = n(i.depositos), valvulas = n(i.setores) + n(i.mestres), fert = n(i.adubos) > 0 ? 1 : 0, avisos: string[] = [];
 
   // sensores: os que o cliente pediu ou, se quer conselho (ou não respondeu), os que o sistema aproveita nesta instalação
   const sugerido = i.sensores !== "sim" && i.sensores !== "nao";
+  const nivel = bombas + depositos; // regra do sistema: um relé de nível por bomba e um por depósito de água, seja qual for a escolha do cliente
   const s = sugerido
-    ? { caudal: 1, pressao: Math.max(1, n(i.filtros) * 2), nivel: n(i.origem) + n(i.depositos), consumo: bombas, ph: fert, ce: fert, pressostato: n(i.pressostato) }
+    ? { caudal: 1, pressao: Math.max(1, n(i.filtros) * 2), nivel, consumo: bombas, ph: fert, ce: fert, pressostato: n(i.pressostato) }
     : i.sensores === "nao"
-    ? { caudal: 0, pressao: 0, nivel: 0, consumo: 0, ph: 0, ce: 0, pressostato: 0 }
-    : { caudal: n(i.caudal), pressao: n(i.pressao), nivel: n(i.nivel), consumo: n(i.consumo), ph: n(i.ph), ce: n(i.ce), pressostato: n(i.pressostato) };
+    ? { caudal: 0, pressao: 0, nivel, consumo: 0, ph: 0, ce: 0, pressostato: 0 }
+    : { caudal: n(i.caudal), pressao: n(i.pressao), nivel, consumo: n(i.consumo), ph: n(i.ph), ce: n(i.ce), pressostato: n(i.pressostato) };
+  if (i.sensores === "nao" && nivel) avisos.push(`Não quer sensores, mas contei ${pl(nivel, "relé de nível", "relés de nível")}: um por bomba e um por depósito de água, para as bombas não trabalharem sem água.`);
+  if (i.sensores === "sim" && i.nivel !== null && i.nivel !== nivel) avisos.push(`Pediu ${i.nivel} de nível da água. Contei ${nivel}: um por bomba e um por depósito de água.`);
   if (i.acido && !s.ph) { s.ph = 1; avisos.push("Quer corrigir o pH com ácido, mas não pediu sonda de pH. Juntei uma, porque sem ela o sistema não doseia."); }
 
   const limpezas = i.limpeza ? n(i.filtros) : 0, agitador = i.agitador && fert ? 1 : 0, acido = i.acido ? 1 : 0;
   const saidas = somar([[n(i.setores), "válvula de setor", "válvulas de setor"], [n(i.mestres), "válvula mestre", "válvulas mestre"], [bombas, "bomba de água", "bombas de água"], [fert, "bomba de fertirrega", ""],
     [limpezas, "limpeza de filtro", "limpezas de filtro"], [n(i.adubos) * 2, "", "válvulas dos depósitos de adubo"], [agitador, "agitador", ""], [acido, "bomba doseadora de ácido", ""]]);
-  const entradas = somar([[bombas + fert, "contacto de contactor", "contactos dos contactores"], [bombas + fert, "seletor em Automático", "seletores em Automático"], [s.nivel, "relé de nível", "relés de nível"],
-    [n(i.adubos) * 2, "", "boias dos depósitos de adubo"], [agitador, "contactor do agitador", ""], [acido, "boia do ácido", ""], [s.pressostato, "pressóstato", "pressóstatos"]]);
+  const entradas = somar([[bombas + fert, "contacto de contactor", "contactos dos contactores"], [bombas + fert, "seletor em Automático", "seletores em Automático"], [bombas, "relé de nível de bomba", "relés de nível de bombas"], [depositos, "relé de nível de depósito", "relés de nível de depósitos"],
+    [n(i.adubos) * 2, "", "sinais das boias de adubo (vazio e cheio)"], [agitador, "contactor do agitador", ""], [acido, "boia do ácido", ""], [s.pressostato, "pressóstato", "pressóstatos"]]);
   const medidas = somar([[s.caudal, "caudalímetro", "caudalímetros"], [s.pressao, "sensor de pressão", "sensores de pressão"], [s.consumo, "medidor do consumo elétrico", "medidores do consumo elétrico"], [s.ph, "sonda de pH", "sondas de pH"], [s.ce, "sonda de condutividade", "sondas de condutividade"]]);
 
   // ---------- por local: o principal é o primeiro, a casa de rega; leva tudo o que o cliente não pôs noutro lado ----------
@@ -85,20 +88,17 @@ export function calcular(i: Instalacao) {
   difere(bl.reduce((a, b) => a + b, 0), bombas, "bombas"); difere(vl.reduce((a, b) => a + b, 0), valvulas, "válvulas");
   bl[p] += Math.max(0, bombas - bl.reduce((a, b) => a + b, 0)); vl[p] += Math.max(0, valvulas - vl.reduce((a, b) => a + b, 0));
 
-  // o medidor e o relé de nível de uma bomba ficam junto dela; o resto fica no local principal
-  const repartir = (total: number, primeiro: boolean) => {
-    const r = ls.map(() => 0); let falta = total;
-    const ordem = ls.map((_, k) => k).filter((k) => k !== p); if (primeiro) ordem.unshift(p);
-    for (const k of ordem) { r[k] = Math.min(falta, bl[k]); falta -= r[k]; }
-    r[p] += falta; return r;
-  };
-  const niveis = repartir(s.nivel, false), consumos = repartir(s.consumo, false);
+  // o medidor do consumo de uma bomba fica junto dela, como o relé de nível; o resto fica no local principal
+  const consumos = ls.map(() => 0); let porDistribuir = s.consumo;
+  for (let k = 0; k < ls.length; k++) if (k !== p) { consumos[k] = Math.min(porDistribuir, bl[k]); porDistribuir -= consumos[k]; }
+  consumos[p] += porDistribuir;
   const de24 = i.valvulas_tipo !== "impulso" && i.valvulas_tipo !== "outra"; // sem resposta, conta com 24 V, que são as mais comuns
   const total = { automatos: 0, fonteDC: 0, fonteAC: 0 };
   const locais = ls.map((l, k) => {
     const eu = k === p;
     const sa = vl[k] + bl[k] + (eu ? fert + limpezas + n(i.adubos) * 2 + agitador + acido : 0);
-    const en = bl[k] * 2 + niveis[k] + (eu ? fert * 2 + n(i.adubos) * 2 + agitador + acido + s.pressostato : 0);
+    // por bomba: contactor, seletor e relé de nível
+    const en = bl[k] * 3 + (eu ? depositos + fert * 2 + n(i.adubos) * 2 + agitador + acido + s.pressostato : 0);
     const se = consumos[k] + (eu ? s.caudal + s.pressao + s.ph + s.ce : 0);
     const a = EQUIPAMENTO.automato, automatos = Math.max(Math.ceil(sa / a.saidas), Math.ceil(en / a.entradas));
     const v24 = (de24 ? vl[k] : 0) + (eu ? limpezas + n(i.adubos) * 2 : 0);
@@ -132,10 +132,11 @@ export type Material = { nome: string; loja: string; por: string; quantidade: nu
 const IVA = 1.23;
 const euros = (centimos: number) => (centimos / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, " ") + " €";
 export function custear(i: Instalacao, material: Material[]) {
-  const c = calcular(i), s = c.sensores;
+  const c = calcular(i), s = c.sensores, bombas = n(i.origem) + n(i.rega);
   const vezes: Record<string, number> = {
-    instalacao: 1, local: c.total.fonteDC, automato: c.total.automatos, fonte_dc: c.total.fonteDC, fonte_ac: c.total.fonteAC, bomba: n(i.origem) + n(i.rega), valvula: n(i.setores) + n(i.mestres),
-    caudal: s.caudal, pressao: s.pressao, consumo: s.consumo, ph: s.ph, ce: s.ce, nivel: s.nivel, pressostato: s.pressostato,
+    instalacao: 1, local: c.total.fonteDC, automato: c.total.automatos, fonte_dc: c.total.fonteDC, fonte_ac: c.total.fonteAC, bomba: bombas, valvula: n(i.setores) + n(i.mestres),
+    caudal: s.caudal, pressao: s.pressao, consumo: s.consumo, consumo_mono: i.bombas_tipo === "mono" ? s.consumo : 0, consumo_tri: i.bombas_tipo === "tri" ? s.consumo : 0, ph: s.ph, ce: s.ce, pressostato: s.pressostato,
+    nivel: s.nivel, nivel_bomba: bombas, nivel_deposito: n(i.depositos), adubo: n(i.adubos), acido: i.acido ? 1 : 0, // "nivel": o que é igual nos dois relés
   };
   let total = 0; const linhas: [string, string][] = [], semPreco: string[] = [], datas: string[] = [];
   for (const m of material) {
@@ -145,8 +146,12 @@ export function custear(i: Instalacao, material: Material[]) {
     linhas.push([m.nome, `${q} × ${euros(um)} = ${euros(um * q)}${m.loja ? ` (${m.loja})` : ""}`]);
   }
   const tem = (k: string) => material.some((m) => m.por === k);
-  const sensores: [string, string, string][] = [["caudal", "caudalímetro", "caudalímetros"], ["pressao", "sensor de pressão", "sensores de pressão"], ["consumo", "medidor do consumo elétrico", "medidores do consumo elétrico"], ["ph", "sonda de pH", "sondas de pH"], ["ce", "sonda de condutividade", "sondas de condutividade"], ["nivel", "relé de nível", "relés de nível"], ["pressostato", "pressóstato", "pressóstatos"]];
+  const sensores: [string, string, string][] = [["caudal", "caudalímetro", "caudalímetros"], ["pressao", "sensor de pressão", "sensores de pressão"], ["ph", "sonda de pH", "sondas de pH"], ["ce", "sonda de condutividade", "sondas de condutividade"], ["pressostato", "pressóstato", "pressóstatos"],
+    ["nivel_bomba", "relé de nível de bomba", "relés de nível de bombas"], ["nivel_deposito", "relé de nível de depósito", "relés de nível de depósitos"], ["adubo", "boia de depósito de adubo", "boias de depósitos de adubo"], ["acido", "boia do depósito de ácido", ""]];
   for (const [k, um, varios] of sensores) if (vezes[k] && !tem(k)) semPreco.push(pl(vezes[k], um, varios));
+  // o medidor é diferente em bombas monofásicas e trifásicas
+  if (s.consumo && !tem("consumo") && !(vezes.consumo_mono && tem("consumo_mono")) && !(vezes.consumo_tri && tem("consumo_tri")))
+    semPreco.push(pl(s.consumo, "medidor do consumo elétrico", "medidores do consumo elétrico") + (tem("consumo_mono") || tem("consumo_tri") ? " (depende de as bombas serem monofásicas ou trifásicas)" : ""));
   return { total, semIva: Math.round(total / IVA), linhas, semPreco, datas: [...new Set(datas.sort())] };
 }
 
@@ -166,14 +171,14 @@ export function resumirInstalacao(i: Instalacao, material: Material[] = []): Sec
     linhas: [["Autómatos", c.total.automatos ? vezes(c.total.automatos, E.automato.nome) : "nenhum"], ["Fontes dos autómatos", vezes(c.total.fonteDC, E.fonteDC.nome)], ["Fontes das válvulas", vezes(c.total.fonteAC, E.fonteAC.nome)],
       ["Saídas", `${c.saidas.total} (${c.saidas.texto})`], ["Entradas digitais", `${c.entradas.total} (${c.entradas.texto})`], ["Sensores RS485", `${c.medidas.total} (${c.medidas.texto})`],
       ...c.locais.map((l): [string, string] => [l.nome + (l.principal && c.locais.length > 1 ? " (principal)" : ""), `${pl(l.saidas, "saída", "saídas")}, ${pl(l.entradas, "entrada digital", "entradas digitais")}, ${pl(l.sensores, "sensor RS485", "sensores RS485")}: ${aInstalar(l)}`])],
-    nota: "Estimativa a partir do que o cliente escreveu, sem folga para o futuro. " + (c.sugerido ? "Os sensores são uma sugestão, porque o cliente não os escolheu. " : "") + "Conta com um seletor Ligado/Automático/Desligado por bomba e com sensores RS485 (Modbus RTU), que ligam ao cabo de comunicação e não ocupam entradas do autómato. Contei uma fonte de 24 V DC por local e uma de 24 V AC por local com válvulas. Os sensores, a fertirrega e os filtros ficam no primeiro local. Os medidores do consumo elétrico e os relés de nível ficam junto das bombas.",
+    nota: "Estimativa a partir do que o cliente escreveu, sem folga para o futuro. " + (c.sugerido ? "Os sensores são uma sugestão, porque o cliente não os escolheu. " : "") + "Conta com um seletor Ligado/Automático/Desligado por bomba e com sensores RS485 (Modbus RTU), que ligam ao cabo de comunicação e não ocupam entradas do autómato. Contei uma fonte de 24 V DC por local e uma de 24 V AC por local com válvulas. Os sensores, a fertirrega e os filtros ficam no primeiro local. Junto de cada bomba ficam o medidor do consumo elétrico e o relé de nível dela. Cada depósito de água leva também um relé de nível, no primeiro local. Cada depósito de adubo leva uma boia, que dá o sinal de vazio e o de cheio.",
   }];
   const k = custear(i, material), dia = (d: string) => d.split("-").reverse().join("/");
   const visto = !k.datas.length ? "" : k.datas.length === 1 ? `, vistos em ${dia(k.datas[0])}` : `, vistos entre ${dia(k.datas[0])} e ${dia(k.datas.at(-1)!)}`;
   if (k.linhas.length) r.push({
     titulo: "Custo do material",
     linhas: [...k.linhas, ["Total com IVA", euros(k.total)], ["Total sem IVA", euros(k.semIva)], ...(k.semPreco.length ? [["Ainda sem preço", k.semPreco.join(", ")] as [string, string]] : [])],
-    nota: `Preços de custo por unidade, com IVA${visto}. Confirme-os antes de responder ao cliente. Só conta o que está na tabela de material: cabo, quadro, contactores, montagem e portes são à parte.`,
+    nota: `Preços de custo por unidade, com IVA${visto}. Confirme-os antes de responder ao cliente. Só conta o que está na tabela de material: cabo, quadro, contactores e montagem são à parte. Os portes também, salvo indicação.`,
   });
   if (c.avisos.length) r.push({ titulo: "A ter em conta", pontos: c.avisos });
   if (c.faltam.length) r.push({ titulo: "Falta perguntar ao cliente", pontos: c.faltam });

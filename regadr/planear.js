@@ -22,8 +22,8 @@
     var parcelas = {
       saidas: [[v.setores, 'válvula de setor', 'válvulas de setor'], [v.mestres, 'válvula mestre', 'válvulas mestre'], [bombas, 'bomba de água', 'bombas de água'], [fertB, 'bomba de fertirrega', ''],
         [s.limpeza ? v.filtros : 0, 'limpeza de filtro', 'limpezas de filtro'], [v.adubos * 2, '', 'válvulas dos depósitos de adubo'], [s.agitador ? 1 : 0, 'agitador', ''], [s.acido ? 1 : 0, 'bomba doseadora de ácido', '']],
-      contactos: [[bombas + fertB, 'confirmação de que a bomba ligou', 'confirmações de que as bombas ligaram'], [s.seletor ? bombas + fertB : 0, 'posição de seletor', 'posições dos seletores'], [v.origem + v.depositos, 'nível de água', 'níveis de água'],
-        [v.adubos * 2, '', 'boias dos depósitos de adubo'], [s.agitador ? 1 : 0, 'confirmação do agitador', ''], [s.acido ? 1 : 0, 'boia do ácido', ''], [s.pressostato ? 1 : 0, 'aviso de pressão alta', '']],
+      contactos: [[bombas + fertB, 'confirmação de que a bomba ligou', 'confirmações de que as bombas ligaram'], [s.seletor ? bombas + fertB : 0, 'posição de seletor', 'posições dos seletores'], [bombas + v.depositos, 'nível de água', 'níveis de água (um por bomba e um por depósito)'],
+        [v.adubos * 2, '', 'sinais das boias de adubo (vazio e cheio)'], [s.agitador ? 1 : 0, 'confirmação do agitador', ''], [s.acido ? 1 : 0, 'boia do ácido', ''], [s.pressostato ? 1 : 0, 'aviso de pressão alta', '']],
       medidas: [[s.caudal ? 1 : 0, 'caudal', ''], [s.pressao ? Math.max(1, v.filtros * 2) : 0, 'pressão', 'pressões (antes e depois de cada filtro)'], [s.consumo ? bombas : 0, 'consumo elétrico', 'consumos elétricos'], [s.ph ? 1 : 0, 'pH', ''], [s.ph ? 1 : 0, 'condutividade', '']]
     }, soma = {};
     Object.keys(parcelas).forEach(function (k) {
@@ -49,7 +49,7 @@
     texto = ['A minha instalação (RegaDR)', 'Bombas de furo, poço ou rio: ' + v.origem, 'Depósitos de água: ' + v.depositos, 'Bombas de rega: ' + v.rega, 'Setores de rega: ' + v.setores, 'Válvulas mestre: ' + v.mestres, 'Filtros: ' + v.filtros, 'Depósitos de adubo: ' + v.adubos, 'Com: ' + (sim.join(', ') || 'só o essencial'), 'Estimativa: ' + saidas + ' equipamentos a ligar e desligar, ' + contactos + ' sinais a receber, ' + medidas + ' valores a medir'].join('\n');
     /* o que passa para o pedido de orçamento */
     dados = { origem: v.origem, depositos: v.depositos, rega: v.rega, setores: v.setores, mestres: v.mestres, filtros: v.filtros, adubos: v.adubos, limpeza: s.limpeza, agitador: s.agitador, acido: s.acido,
-      caudal: s.caudal ? 1 : 0, pressao: s.pressao ? Math.max(1, v.filtros * 2) : 0, nivel: v.origem + v.depositos, consumo: s.consumo ? bombas : 0, ph: s.ph ? 1 : 0, ce: s.ph ? 1 : 0, pressostato: s.pressostato ? 1 : 0 };
+      caudal: s.caudal ? 1 : 0, pressao: s.pressao ? Math.max(1, v.filtros * 2) : 0, nivel: bombas + v.depositos, consumo: s.consumo ? bombas : 0, ph: s.ph ? 1 : 0, ce: s.ph ? 1 : 0, pressostato: s.pressostato ? 1 : 0 };
     $('r-aviso').textContent = '';
   }
   $('copiar').onclick = async function () {

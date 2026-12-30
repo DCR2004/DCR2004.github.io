@@ -31,12 +31,15 @@ create table if not exists regadr.material (
   ordem       int not null default 100,
   nome        text not null check (length(nome) between 1 and 120),
   loja        text not null default '' check (length(loja) <= 120),   -- loja e referência
-  por         text not null check (por in ('instalacao', 'local', 'automato', 'fonte_dc', 'fonte_ac', 'bomba', 'valvula',
-                                           'caudal', 'pressao', 'consumo', 'ph', 'ce', 'nivel', 'pressostato')),
+  por         text not null,                                          -- quando conta (lista em baixo)
   quantidade  int not null default 1 check (quantidade between 1 and 1000), -- quantos por cada instalação, local, autómato...
   preco       numeric(10, 2) check (preco >= 0),                      -- euros por unidade, com IVA; vazio = ainda sem preço
   visto_em    date default current_date
 );
+alter table regadr.material drop constraint if exists material_por_check;
+alter table regadr.material add constraint material_por_check
+  check (por in ('instalacao', 'local', 'automato', 'fonte_dc', 'fonte_ac', 'bomba', 'valvula', 'caudal', 'pressao', 'consumo', 'consumo_mono', 'consumo_tri',
+                 'ph', 'ce', 'pressostato', 'nivel', 'nivel_bomba', 'nivel_deposito', 'adubo', 'acido'));
 
 -- Fechado a quem usa o site: só a função (com a ligação direta à base de dados) lê e escreve.
 alter table regadr.contactos enable row level security;

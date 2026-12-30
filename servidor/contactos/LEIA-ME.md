@@ -36,12 +36,14 @@ Projeto `regadr` (`cpicxujftpuyyvmazuno`), na Irlanda, separado do AgroDR. Criad
 ## A conta dos autómatos (só no e-mail do responsável)
 
 - **Saídas:** uma por válvula de setor, válvula mestre, bomba, limpeza de filtro, agitador e bomba de ácido, e duas por depósito de adubo.
-- **Entradas digitais:** contactor e seletor de cada bomba, relés de nível, boias dos depósitos de adubo e do ácido, agitador e pressóstatos.
+- **Entradas digitais:** contactor, seletor e relé de nível de cada bomba, um relé de nível por depósito de água, duas por depósito de adubo (vazio e cheio), boia do ácido, agitador e pressóstatos.
+- **Relés de nível:** sempre um por bomba de água e um por depósito de água, mesmo que o cliente peça outro número ou não queira sensores; nesse caso, o e-mail avisa. O da bomba fica junto dela e o do depósito no local principal.
+- **Depósitos de adubo:** uma boia por depósito, com contacto de duas posições: uma dá o sinal de vazio e a outra o de cheio. São duas entradas.
 - **Sensores RS485:** caudal, pressão, consumo elétrico das bombas, pH e condutividade. Ligam ao cabo de comunicação e não ocupam entradas, porque o autómato não tem entradas analógicas.
 - **Autómato:** só o Waveshare ESP32-S3-ETH-8DI-8RO, com 8 saídas e 8 entradas. Em cada local contam-se os que chegam para as saídas e para as entradas.
 - **Fontes:** em cada local, uma Mean Well EDR-150-24 (24 V DC) para os autómatos e, se houver válvulas de 24 V, uma Mauser 035-2478 (24 V AC, 2 A). Uma de 2 A aguenta cerca de 7 válvulas abertas ao mesmo tempo, com os consumos de `EQUIPAMENTO.bobina`; acima de 7 válvulas no local, o e-mail avisa.
 - **Local principal:** o primeiro, a casa de rega. Leva a fertirrega, os filtros, os sensores e tudo o que o cliente não pôs noutro local.
-- Quem pede conselho sobre sensores recebe a sugestão de 1 de caudal, 2 de pressão por filtro, 1 medidor por bomba, os relés de nível e, com fertirrega, pH e condutividade.
+- Quem pede conselho sobre sensores recebe a sugestão de 1 de caudal, 2 de pressão por filtro, 1 medidor por bomba e, com fertirrega, pH e condutividade.
 - Os pedidos ficam na coluna `instalacao` da tabela.
 
 ## Preços do material
@@ -49,7 +51,7 @@ Projeto `regadr` (`cpicxujftpuyyvmazuno`), na Irlanda, separado do AgroDR. Criad
 O custo do material só aparece no e-mail do responsável. Os produtos e os preços estão na tabela `material` do esquema `regadr`, e **não neste repositório, que é público**. Sem linhas na tabela, o e-mail segue sem o custo.
 
 - **Mudar um preço:** Table Editor, esquema `regadr`, tabela `material`, coluna `preco` (com IVA). Atualize também `visto_em`. Não é preciso publicar nada.
-- **Juntar um produto:** uma linha nova. `por` diz quando conta: `instalacao`, `local`, `automato`, `fonte_dc`, `fonte_ac`, `bomba`, `valvula`, `caudal`, `pressao`, `consumo`, `ph`, `ce`, `nivel` ou `pressostato`. `quantidade` é quantos por cada um.
+- **Juntar um produto:** uma linha nova. `por` diz quando conta: `instalacao`, `local`, `automato`, `fonte_dc`, `fonte_ac`, `bomba`, `valvula`, `caudal`, `pressao`, `consumo` (qualquer bomba), `consumo_mono`, `consumo_tri`, `ph`, `ce`, `pressostato`, `nivel` (o que é igual em todos os relés de nível), `nivel_bomba`, `nivel_deposito`, `adubo` (por depósito) ou `acido`. `quantidade` é quantos por cada um.
 - **Sem preço:** com `preco` vazio, o produto aparece em "Ainda sem preço". Os sensores pedidos que não estão na tabela também.
 
 ## Mais tarde: num servidor próprio
