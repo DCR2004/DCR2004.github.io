@@ -144,7 +144,7 @@
   function Instalacao() {
     var i = this;
     i.cmd = {}; i.lido = {}; i.avarias = {}; i.seletor = 'automatico';
-    i.nivel = 0.42; i.adubo = { 1: 0.8, 2: 0.65 }; i.filtroSujo = 0; i.ph = 6.1; i.ce = 0.8; i.temp = 52; i.pressostatoAte = 0;
+    i.nivel = 0.42; i.adubo = { 1: 0.8, 2: 0.65 }; i.filtroSujo = 0; i.ph = 6.1; i.ce = 0.8; i.temp = 52; i.pressostatoAte = 0; i.boia = { 1: {}, 2: {} };
     var ruido = function () { return 1 + (Math.random() - 0.5) * 0.012; };
     var CAP = 90; /* m³ do depósito */
 
@@ -190,7 +190,9 @@
       [1, 2].forEach(function (n) {
         if (c('DEPOSITO_' + n + '_ENCHIMENTO_COMANDO')) i.adubo[n] = Math.min(1, i.adubo[n] + dt / 900);
         if (c('DEPOSITO_' + n + '_DESPEJO_COMANDO') && fert && i.adubo[n] > 0) { i.adubo[n] = Math.max(0, i.adubo[n] - dt / 2400); injeta = 1; }
-        r['DEPOSITO_' + n + '_BOIA_CHEIA'] = i.adubo[n] >= 0.96; r['DEPOSITO_' + n + '_BOIA_VAZIA'] = i.adubo[n] <= 0.05;
+        var b = i.boia[n];   /* uma boia só muda de posição depois de a água descer ou subir um pouco */
+        b.cheia = i.adubo[n] >= (b.cheia ? 0.9 : 0.96); b.vazia = i.adubo[n] <= (b.vazia ? 0.1 : 0.05);
+        r['DEPOSITO_' + n + '_BOIA_CHEIA'] = b.cheia; r['DEPOSITO_' + n + '_BOIA_VAZIA'] = b.vazia;
       });
       /* pH e condutividade: só mudam com água a passar */
       if (q > 0) {
