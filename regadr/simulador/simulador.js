@@ -3,7 +3,7 @@
   'use strict';
   var N = window.RegaSimNucleo, $ = function (id) { return document.getElementById(id); };
   var quadro = $('painel'), relogio = null, inst = null, bd = null, vel = 1, w = null, estado = null, geracao = 0, atraso = 0, ligacoes = {};
-  var programasIniciais = 0, alarmesAntes = 0, viuPausa = false;
+  var programasIniciais = 0, alarmesAntes = 0, viuPausa = false, outroAte = null;
 
   /* ---------- o "servidor": base de dados, hora, temperatura ---------- */
   function resposta(o, estadoHttp) {
@@ -14,20 +14,24 @@
     return function (url, op) {
       var u = new URL(url, 'https://x.invalid/'), g = function (k) { return u.searchParams.get(k); }, onde = u.pathname.slice(1), r;
       if (onde === 'bd') {
-        if (g('posse')) r = { dono: true };
+        if (g('posse')) r = { dono: g('acao') === 'assumir' ? outroAcaba() : outroAte === null || (outroAte && rel.agora() >= outroAte ? outroAcaba() : false) };
         else if (g('temperatura')) r = { ok: true, temperatura: Math.round(inst.temp * 10) / 10 };
         else if (g('hora') === 'estado') r = { agora: rel.agora(), sincronizado: true, acertavel: true, arranque: 'sim' + geracao, ligadoHaSeg: Math.round(rel.perf() / 1000) };
         else if (g('hora') === 'acertar') { var m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)$/.exec(g('valor') || ''); if (m) rel.acertar(new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime()); r = { ok: !!m }; }
+        else if (inst.avarias.semBd) return Promise.reject(new TypeError('sem resposta'));
         else if (op && op.method === 'POST') { bd = String(op.body); r = { ok: true }; }
         else r = JSON.parse(bd);
       } else if (onde === 'pt') {
-        if (g('sistema') === 'reiniciar') { setTimeout(function () { corte(20000, 'A reiniciar o sistema…'); }, 1200); r = { ok: true }; }
+        if (g('sistema') === 'reiniciar') { if (inst.avarias.semBd) avariar('semBd', false); setTimeout(function () { corte(20000, 'A reiniciar o sistema…'); }, 1200); r = { ok: true }; }
         else if (g('sistema') === 'estado') r = { ok: true, reiniciar: true };
         else r = { ok: true, apagadas: 0 };
       } else return Promise.resolve(resposta({}, 404));
       return Promise.resolve(resposta(r));
     };
   }
+
+  /* outro ecrã da casa fica a comandar e, 20 segundos depois, deixa de responder: este volta a assumir */
+  function outroAcaba() { outroAte = null; if (inst.avarias.outroEcra) avariar('outroEcra', false); return true; }
 
   /* chamado pelo painel, antes de qualquer outro código dele */
   window.RegaSim = {
@@ -40,7 +44,7 @@
   window.reenviarLeituras = function () { ligacoes = {}; };
   window.ponteConfigMudou = function () {};
 
-  function arrancar(avanco) {
+  function arrancar(avanco, manter) {
     geracao++;
     if (relogio) relogio.terminar();
     var antes = relogio ? relogio.agora() : Date.now();
@@ -49,7 +53,8 @@
     relogio.velocidade(vel);
     if (document.hidden) relogio.parar(true);
     if (!bd) { inst = new N.Instalacao(); inst.aoMudarAvarias = function () { mostrarAvarias(); mostrarFuncoes(); }; bd = JSON.stringify(N.configuracao(relogio.agora())); programasIniciais = JSON.parse(bd).dados.programs.length; }
-    inst.cmd = {}; ligacoes = {}; estado = null; w = null;
+    if (!manter) inst.cmd = {};
+    ligacoes = {}; estado = null; w = null;
     var minha = geracao;
     $('a-abrir').hidden = false;   /* tapa o painel enquanto ele se desenha */
     setTimeout(function () { if (minha === geracao) $('a-abrir').hidden = true; }, 8000);
@@ -62,6 +67,7 @@
     var j = quadro.contentWindow;
     if (!j || !j.__sim) return;
     w = j; estado = w.__sim.estado();
+    w.__recarregar = function () { geracao++; setTimeout(function () { arrancar(0, true); }, 0); };   /* mudou quem comanda: o painel recomeça e a instalação fica como está */
     var aut = {}, pontos = [], contagem = 0, atrasados = [];
     function ler() { estado = w.__sim.estado(); aut = w.__sim.aut(); pontos = w.q9(); }
     function semCom(tag) { return !!inst.avarias['aut' + parseInt(String(aut[tag] || '').replace(/\D/g, ''), 10)]; }
@@ -124,11 +130,14 @@
     ['contactorColado', 'O contactor da bomba fica colado', 'Com a rega parada, a bomba trabalha sem ordem e aparece um alarme crítico.'],
     ['agitadorParado', 'O agitador não trabalha', 'Durante a fertirrega: o adubo deixa de entrar e a rega continua só com água.'],
     ['fertParada', 'A bomba de fertirrega não trabalha', 'Durante a fertirrega: só ela para. A rega continua com água.'],
+    ['setorAberto', 'Alguém abre um setor no quadro', 'Nenhum programa o comanda: passados 2 minutos, o sistema fecha-o e avisa.'],
     ['aut3', 'O autómato da vinha perde a comunicação', 'Veja a lista de autómatos no Painel geral. Os setores da vinha e a horta ficam bloqueados.'],
     ['pressostato', 'Pressão alta demais', 'Com um setor a regar: a rega desse setor é suspensa.'],
     ['acidoVazio', 'Acaba o ácido do pH', 'A injeção para. Se o pH subir durante 5 minutos, para também a fertirrega.'],
     ['sondaPh', 'A sonda de pH deixa de ler', 'Durante a rega: sem leitura, o painel não injeta ácido.'],
-    ['calor', 'O quadro aquece demais', 'Veja a temperatura no topo do painel: passa a amarelo e depois a vermelho.']];
+    ['calor', 'O quadro aquece demais', 'Veja a temperatura no topo do painel: passa a amarelo e depois a vermelho.'],
+    ['semBd', 'A base de dados deixa de responder', 'Assim que houver algo para guardar, aparece o aviso com o botão para reiniciar o sistema.'],
+    ['outroEcra', 'Outro ecrã passa a comandar', 'Este fica só a ver. O outro deixa de responder pouco depois e este volta a assumir.']];
   function mostrarAvarias() {
     $('avarias').innerHTML = '';
     AVARIAS.forEach(function (a) {
@@ -141,6 +150,8 @@
     });
   }
   function avariar(k, liga) {
+    if (k === 'setorAberto' && estado) { var q = estado.setores[4]; if (q) { inst.cmd[q.tag] = !!liga; q.mestres.forEach(function (m) { if (liga) inst.cmd[m] = true; }); } }
+    if (k === 'outroEcra') outroAte = liga ? relogio.agora() + 20000 : null;
     if (liga) { inst.avarias[k] = true; alarmesAntes = estado ? estado.alarmes : 0; inst.provocada = true; } else delete inst.avarias[k];
     mostrarAvarias(); mostrarFuncoes();
   }
@@ -221,6 +232,7 @@
     var mudou = false;
     TAREFAS.forEach(function (t) { if (!feitas[t[0]] && t[4](estado)) { feitas[t[0]] = true; mudou = true; } });
     if (mudou) mostrarTarefas();
+    if (inst.avarias.setorAberto && estado.setores[4] && !inst.cmd[estado.setores[4].tag]) avariar('setorAberto', false);   /* o sistema já o fechou */
     if (inst.ver) {
       var f = function (x, c) { return x.toFixed(c).replace('.', ','); };
       $('l-q').textContent = f(inst.ver.q, 1) + ' m³/h'; $('l-p').textContent = f(inst.ver.p, 1) + ' bar'; $('l-n').textContent = Math.round(inst.ver.nivel * 100) + ' %';

@@ -80,7 +80,7 @@
       { nome: 'Olival', seq: ['Olival'], dur: '40 min', execucao: 'Sequencial', dias: [0, 1, 0, 0, 1, 0, 0], hora: daqui(6), fert: 'Nenhuma' },
       { nome: 'Horta', seq: ['Horta'], dur: '10 min', execucao: 'Sequencial', dias: todos, hora: daqui(9), fert: 'Nenhuma' }
     ].map(function (p) { return Object.assign({ tipo: 'rega', bombas: ['Bomba de rega'], repeticoes: 1, pausaRepMin: 30, limparFiltrosNoFim: false, fertModo: 'simultaneo', ativo: true, sistemaId: 1 }, p); });
-    programas.push({ tipo: 'agitador', nome: 'Agitação diária', dias: todos, hora: daqui(19), agitarVal: '10', agitarUnit: 'min', pararVal: '5', pararUnit: 'min', ativo: true, sistemaId: 1 });
+    programas.push({ tipo: 'agitador', nome: 'Agitação diária', dias: todos, hora: daqui(19), agitarVal: '10', agitarUnit: 'min', pararVal: '5', pararUnit: 'min', agitarVezes: 2, ativo: true, sistemaId: 1 });
 
     var setores = SETORES.map(function (s, i) {
       var normal = function () { return { pressaoNormal: s[4], consumoNormal: arr(corrente(s[3]), 2), caudalNormal: s[3], amostras: [], historico: [] }; };
@@ -150,8 +150,8 @@
 
     i.passo = function (dt, estado, t) {
       var c = function (x) { return !!i.cmd[x]; }, av = i.avarias, r = {};
-      /* bomba do furo: enche o depósito */
-      var furo = c('BOMBA_ORIGEM_1_COMANDO') && !av.furoSeco, qFuro = furo ? 26 : 0;
+      /* bomba do furo: enche o depósito, com a válvula do depósito aberta */
+      var furo = c('BOMBA_ORIGEM_1_COMANDO') && !av.furoSeco, qFuro = furo && c('VALVULA_DEPOSITO_1_COMANDO') ? 26 : 0;
       i.nivel = Math.min(1, i.nivel + qFuro * dt / 3600 / CAP);
       if (av.depVazio) i.nivel = Math.max(0.03, i.nivel - dt * 0.012);
       if (i.nivel >= 0.92) i.cheio = true; else if (i.nivel <= 0.35) i.cheio = false; else if (i.cheio === undefined) i.cheio = true;
@@ -204,7 +204,7 @@
       r.PRESSOSTATO_1_CONTACTO = !av.pressostato;
       [1, 2, 3].forEach(function (n) { r['AUTOMATO_' + n + '_COMUNICACAO'] = av['aut' + n] ? 'falha' : 'ok'; });
       var alvo = av.calor ? 82 : 52; i.temp += (alvo - i.temp) * (1 - Math.exp(-dt / 20));
-      i.ver = { q: q, p: p, nivel: i.nivel, rega: rega, furo: furo };
+      i.ver = { q: q, p: p, nivel: i.nivel, rega: rega, furo: furo, enche: qFuro > 0 };
       return r;
     };
   }
